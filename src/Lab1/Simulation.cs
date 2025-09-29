@@ -34,7 +34,7 @@ public class Simulation
                 {
                     return GetResult(
                         false,
-                        $"Скорость поезда превышает максимально возможную скорость для прибытия на станцию №{it.GetIndex()}");
+                        $"Train velocity exceeds the maximum allowable arrival velocity for station #{it.GetIndex()}:\n train velocity: {_train.Velocity}\n maximum station arrival velocity: {curStation.MaxVelocity}");
                 }
 
                 _elapsedTime += curStation.StopTime;
@@ -46,7 +46,7 @@ public class Simulation
                 {
                     return GetResult(
                         false,
-                        $"Сила прикладываемая путём №{it.GetIndex()} превышает максимально возможную силу, котрую можно приложить к данному поезду");
+                        $"Force applied by segment #{it.GetIndex()} exceeds the maximum possible force that can be applied to this train:\n force applied by segment: {curSegment.Force}\n maximum force: {_train.MaximumPermissibleForce}");
                 }
 
                 double curTraveledDistance = 0;
@@ -58,7 +58,7 @@ public class Simulation
                     {
                         return GetResult(
                             false,
-                            $"Скорость поезда меньше или равно 0 при движени по пути №{it.GetIndex()}");
+                            $"Train velocity is less than or equal to zero while moving on segment {it.GetIndex()}");
                     }
 
                     curTraveledDistance += deltaDistance;
@@ -74,7 +74,7 @@ public class Simulation
 
         if (!_route.PossibleToCompleteTheRoute(_train.Velocity))
         {
-            return GetResult(false, "The train's Velocity exceeds the permissible route completion Velocity");
+            return GetResult(false, $"The train's velocity exceeds the permissible route completion velocity:\n train velocity: {_train.Velocity}\n");
         }
 
         return GetResult(true);
