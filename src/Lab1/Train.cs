@@ -21,6 +21,11 @@ public class Train
 
     public void ApplyTheForce(double force)
     {
+        if (force > MaximumPermissibleForce)
+        {
+            throw new ExcessiveForceException(force, MaximumPermissibleForce);
+        }
+
         _acceleration = force / _weight;
     }
 

@@ -2,7 +2,7 @@ using Xunit;
 
 namespace Itmo.ObjectOrientedProgramming.Lab1.Tests;
 
-public class Lab1Tests
+public class RouteTests
 {
     [Fact]
     public void ForceUsualSuccess()
@@ -265,5 +265,13 @@ public class Lab1Tests
     public void StationWithNegativeMaxVelocityThrowsException()
     {
         Assert.Throws<InvalidStationConfigurationException>(() => new Station(-10, 60));
+    }
+
+    [Fact]
+    public void ApplyTheForceWithForceExceedingMaximumThrowsExcessiveForceException()
+    {
+        var train = new Train(100, 500);
+
+        Assert.Throws<ExcessiveForceException>(() => train.ApplyTheForce(600));
     }
 }
