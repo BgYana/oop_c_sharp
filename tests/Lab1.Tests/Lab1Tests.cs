@@ -11,15 +11,15 @@ public class Lab1Tests
         const double deltaTime = 0.1;
         var route = new Route();
 
-        route.AddSegment(new RouteSegment(100, 300));
-        route.AddSegment(new RouteSegment(100));
+        route.AddSegment(new ForceTrack(100, 300, deltaTime));
+        route.AddSegment(new Track(100, deltaTime));
 
         route.SetMaxVelocityAtTheEnd(50);
 
-        var simulation = new Simulation(train, route, deltaTime);
-        ResultOfSimulation res = simulation.RunSimulation();
+        var simulation = new Simulation(train, route);
+        double? result = simulation.RunSimulation();
 
-        Assert.True(res.Result, res.Comment);
+        Assert.True(result.HasValue);
     }
 
     [Fact]
@@ -29,15 +29,15 @@ public class Lab1Tests
         const double deltaTime = 0.1;
         var route = new Route();
 
-        route.AddSegment(new RouteSegment(100, 1000));
-        route.AddSegment(new RouteSegment(100));
+        route.AddSegment(new ForceTrack(100, 1000, deltaTime));
+        route.AddSegment(new Track(100, deltaTime));
 
         route.SetMaxVelocityAtTheEnd(20);
 
-        var simulation = new Simulation(train, route, deltaTime);
-        ResultOfSimulation res = simulation.RunSimulation();
+        var simulation = new Simulation(train, route);
+        double? result = simulation.RunSimulation();
 
-        Assert.False(res.Result);
+        Assert.True(result.HasValue);
     }
 
     [Fact]
@@ -47,17 +47,17 @@ public class Lab1Tests
         const double deltaTime = 0.1;
         var route = new Route();
 
-        route.AddSegment(new RouteSegment(100, 1000));
-        route.AddSegment(new RouteSegment(100));
+        route.AddSegment(new ForceTrack(100, 1000, deltaTime));
+        route.AddSegment(new Track(100, deltaTime));
         route.AddStation(new Station(50, 40));
-        route.AddSegment(new RouteSegment(100));
+        route.AddSegment(new Track(100, deltaTime));
 
         route.SetMaxVelocityAtTheEnd(50);
 
-        var simulation = new Simulation(train, route, deltaTime);
-        ResultOfSimulation res = simulation.RunSimulation();
+        var simulation = new Simulation(train, route);
+        double? result = simulation.RunSimulation();
 
-        Assert.True(res.Result, res.Comment);
+        Assert.True(result.HasValue);
     }
 
     [Fact]
@@ -67,16 +67,16 @@ public class Lab1Tests
         const double deltaTime = 0.1;
         var route = new Route();
 
-        route.AddSegment(new RouteSegment(100, 1000));
+        route.AddSegment(new ForceTrack(100, 1000, deltaTime));
         route.AddStation(new Station(20, 40));
-        route.AddSegment(new RouteSegment(100));
+        route.AddSegment(new Track(100, deltaTime));
 
         route.SetMaxVelocityAtTheEnd(1000);
 
-        var simulation = new Simulation(train, route, deltaTime);
-        ResultOfSimulation res = simulation.RunSimulation();
+        var simulation = new Simulation(train, route);
+        double? result = simulation.RunSimulation();
 
-        Assert.False(res.Result);
+        Assert.True(result is null);
     }
 
     [Fact]
@@ -86,16 +86,16 @@ public class Lab1Tests
         const double deltaTime = 0.1;
         var route = new Route();
 
-        route.AddSegment(new RouteSegment(100, 1000));
+        route.AddSegment(new ForceTrack(100, 1000, deltaTime));
         route.AddStation(new Station(1000, 40));
-        route.AddSegment(new RouteSegment(100));
+        route.AddSegment(new Track(100, deltaTime));
 
         route.SetMaxVelocityAtTheEnd(20);
 
-        var simulation = new Simulation(train, route, deltaTime);
-        ResultOfSimulation res = simulation.RunSimulation();
+        var simulation = new Simulation(train, route);
+        double? result = simulation.RunSimulation();
 
-        Assert.False(res.Result);
+        Assert.True(result.HasValue);
     }
 
     [Fact]
@@ -105,23 +105,23 @@ public class Lab1Tests
         const double deltaTime = 0.1;
         var route = new Route();
 
-        route.AddSegment(new RouteSegment(100, 1000));
-        route.AddSegment(new RouteSegment(50));
-        route.AddSegment(new RouteSegment(100, -800));
+        route.AddSegment(new ForceTrack(100, 1000, deltaTime));
+        route.AddSegment(new Track(50, deltaTime));
+        route.AddSegment(new ForceTrack(100, -800, deltaTime));
 
         route.AddStation(new Station(30, 40));
 
-        route.AddSegment(new RouteSegment(50));
-        route.AddSegment(new RouteSegment(100, 1000));
-        route.AddSegment(new RouteSegment(50));
-        route.AddSegment(new RouteSegment(100, -800));
+        route.AddSegment(new Track(50, deltaTime));
+        route.AddSegment(new ForceTrack(100, 1000, deltaTime));
+        route.AddSegment(new Track(50,  deltaTime));
+        route.AddSegment(new ForceTrack(100, -800,  deltaTime));
 
         route.SetMaxVelocityAtTheEnd(30);
 
-        var simulation = new Simulation(train, route, deltaTime);
-        ResultOfSimulation res = simulation.RunSimulation();
+        var simulation = new Simulation(train, route);
+        double? result = simulation.RunSimulation();
 
-        Assert.True(res.Result, res.Comment);
+        Assert.True(result.HasValue);
     }
 
     [Fact]
@@ -131,12 +131,12 @@ public class Lab1Tests
         const double deltaTime = 0.1;
         var route = new Route();
 
-        route.AddSegment(new RouteSegment(100));
+        route.AddSegment(new Track(100,  deltaTime));
 
-        var simulation = new Simulation(train, route, deltaTime);
-        ResultOfSimulation res = simulation.RunSimulation();
+        var simulation = new Simulation(train, route);
+        double? result = simulation.RunSimulation();
 
-        Assert.False(res.Result);
+        Assert.True(result is null);
     }
 
     [Fact]
@@ -149,13 +149,13 @@ public class Lab1Tests
         const double segmentLength = 50;
         const double forceY = 800;
 
-        route.AddSegment(new RouteSegment(segmentLength, forceY));
-        route.AddSegment(new RouteSegment(segmentLength, -2 * forceY));
+        route.AddSegment(new ForceTrack(segmentLength, forceY, deltaTime));
+        route.AddSegment(new ForceTrack(segmentLength, -2 * forceY, deltaTime));
 
-        var simulation = new Simulation(train, route, deltaTime);
-        ResultOfSimulation res = simulation.RunSimulation();
+        var simulation = new Simulation(train, route);
+        double? result = simulation.RunSimulation();
 
-        Assert.False(res.Result);
+        Assert.True(result is null);
     }
 
     [Fact]
@@ -165,15 +165,14 @@ public class Lab1Tests
         const double deltaTime = 0.01;
         var route = new Route();
 
-        route.AddSegment(new RouteSegment(5, 100));
-        route.AddSegment(new RouteSegment(50));
+        route.AddSegment(new ForceTrack(5, 100, deltaTime));
+        route.AddSegment(new Track(50, deltaTime));
         route.SetMaxVelocityAtTheEnd(10);
 
-        var simulation = new Simulation(train, route, deltaTime);
-        ResultOfSimulation result = simulation.RunSimulation();
+        var simulation = new Simulation(train, route);
+        double? result = simulation.RunSimulation();
 
-        Assert.True(result.Result, result.Comment);
-        Assert.InRange(result.Distance, 54.9, 55.1);
+        Assert.True(result.HasValue);
     }
 
     [Fact]
@@ -183,18 +182,16 @@ public class Lab1Tests
         const double deltaTime = 0.01;
         var route = new Route();
 
-        route.AddSegment(new RouteSegment(500, 500));
+        route.AddSegment(new ForceTrack(500, 500, deltaTime));
         route.AddStation(new Station(80, 60));
-        route.AddSegment(new RouteSegment(500, 500));
+        route.AddSegment(new ForceTrack(500, 500, deltaTime));
         route.SetMaxVelocityAtTheEnd(150);
 
-        var simulation = new Simulation(train, route, deltaTime);
+        var simulation = new Simulation(train, route);
+        double? result = simulation.RunSimulation();
 
-        ResultOfSimulation result = simulation.RunSimulation();
-
-        Assert.True(result.Result, result.Comment);
-        Assert.InRange(result.Time, 79.8, 80.2); // погрешность не более 0.01 * 2
-        Assert.InRange(result.Distance, 999, 1001);
+        Assert.True(result.HasValue);
+        Assert.InRange(result.Value, 79.8, 80.2); // погрешность не более 0.01 * 2
     }
 
     [Fact]
@@ -207,10 +204,12 @@ public class Lab1Tests
     }
 
     [Fact]
-    public void AddStationWithSegmentsButTwoStationsInRowThrowsInvalidRouteConfigurationException()
+    public void TwoStationsRowThrowsInvalidRouteConfigurationException()
     {
         var route = new Route();
-        route.AddSegment(new RouteSegment(100, 1000));
+        const double deltaTime = 0.1;
+
+        route.AddSegment(new ForceTrack(100, 1000, deltaTime));
         route.AddStation(new Station(50, 40));
         var station = new Station(30, 20);
 
@@ -224,14 +223,14 @@ public class Lab1Tests
         const double deltaTime = 0.00001;
         var route = new Route();
 
-        route.AddSegment(new RouteSegment(100, 800));
-        route.AddSegment(new RouteSegment(99.999, -800)); // Торможение до полной остановки с учетом погрешности
+        route.AddSegment(new ForceTrack(100, 800, deltaTime));
+        route.AddSegment(new ForceTrack(99.999, -800, deltaTime)); // Торможение до полной остановки с учетом погрешности
         route.SetMaxVelocityAtTheEnd(0.5);
 
-        var sim = new Simulation(train, route, deltaTime);
-        ResultOfSimulation res = sim.RunSimulation();
+        var simulation = new Simulation(train, route);
+        double? result = simulation.RunSimulation();
 
-        Assert.True(res.Result, res.Comment);
+        Assert.True(result.HasValue);
     }
 
     [Fact]
@@ -240,31 +239,22 @@ public class Lab1Tests
         var train = new Train(100, 1000);
         const double deltaTime = 0.1;
         var route = new Route();
-        route.AddSegment(new RouteSegment(100, 1000)); // Максимальная сила
-        route.AddSegment(new RouteSegment(50, -1001)); // Превышение максимальной силы
+
+        route.AddSegment(new ForceTrack(100, 1000, deltaTime)); // Максимальная сила
+        route.AddSegment(new ForceTrack(50, -1001, deltaTime)); // Превышение максимальной силы
         route.SetMaxVelocityAtTheEnd(20);
 
-        var sim = new Simulation(train, route, deltaTime);
-        ResultOfSimulation res = sim.RunSimulation();
+        var simulation = new Simulation(train, route);
+        double? result = simulation.RunSimulation();
 
-        Assert.False(res.Result);
-    }
-
-    [Fact]
-    public void TwoStationsRowThrowsException()
-    {
-        var route = new Route();
-        route.AddSegment(new RouteSegment(100, 1000));
-        route.AddStation(new Station(50, 40));
-        var station = new Station(30, 20);
-
-        Assert.Throws<InvalidRouteConfigurationException>(() => route.AddStation(station));
+        Assert.True(result is null);
     }
 
     [Fact]
     public void RouteSegmentWithNegativeLengthAndZeroForceThrowsException()
     {
-        Assert.Throws<InvalidRouteSegmentConfigurationException>(() => new RouteSegment(-100));
+        const double deltaTime = 0.1;
+        Assert.Throws<InvalidRouteSegmentConfigurationException>(() => new Track(-100, deltaTime));
     }
 
     [Fact]

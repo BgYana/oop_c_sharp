@@ -4,24 +4,24 @@ public class Train
 {
     public double Velocity { get; private set; }
 
-    public double MaximumPermissibleForce { get; }
+    public double MaximumPermissibleForce { get; private set; }
 
-    protected double Weight { get; }
+    private readonly double _weight;
 
-    protected double Acceleration { get; set; }
+    private double _acceleration;
 
     public Train(double weight, double maximumPermissibleForce)
     {
-        Weight = weight;
+        _weight = weight;
         MaximumPermissibleForce = maximumPermissibleForce;
 
         Velocity = 0;
-        Acceleration = 0;
+        _acceleration = 0;
     }
 
     public void ApplyTheForce(double force)
     {
-        Acceleration = force / Weight;
+        _acceleration = force / _weight;
     }
 
     public double CalculateDisplacementOverTime(double time)
@@ -30,8 +30,8 @@ public class Train
         return time * Velocity;
     }
 
-    protected void ApplyAcceleration(double deltaTime)
+    private void ApplyAcceleration(double deltaTime)
     {
-        Velocity += Acceleration * deltaTime;
+        Velocity += _acceleration * deltaTime;
     }
 }

@@ -1,10 +1,10 @@
 namespace Itmo.ObjectOrientedProgramming.Lab1;
 
-public class Station
+public class Station : IRouteSegment
 {
-    public double MaxVelocity { get; }
+    private readonly double _maxVelocity;
 
-    public double StopTime { get; }
+    private readonly double _stopTime;
 
     public Station(double maxVelocity, double stopTime)
     {
@@ -20,13 +20,18 @@ public class Station
                 $"Station stop time must be positive. Provided: {stopTime}");
         }
 
-        MaxVelocity = maxVelocity;
-        StopTime = stopTime;
+        _maxVelocity = maxVelocity;
+        _stopTime = stopTime;
     }
 
     public Station(Station other)
     {
-        MaxVelocity = other.MaxVelocity;
-        StopTime = other.StopTime;
+        _maxVelocity = other._maxVelocity;
+        _stopTime = other._stopTime;
+    }
+
+    public double? CalculatePassageTime(Train train)
+    {
+        return train.Velocity > _maxVelocity ? null : _stopTime;
     }
 }
