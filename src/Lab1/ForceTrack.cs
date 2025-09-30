@@ -4,9 +4,8 @@ public class ForceTrack : IRouteSegment
 {
     private readonly double _length;
     private readonly double _force;
-    private readonly double _deltaTime;
 
-    public ForceTrack(double length, double force, double deltaTime)
+    public ForceTrack(double length, double force)
     {
         if (length <= 0)
         {
@@ -15,17 +14,15 @@ public class ForceTrack : IRouteSegment
 
         _length = length;
         _force = force;
-        _deltaTime = deltaTime;
     }
 
     public ForceTrack(ForceTrack other)
     {
         _length = other._length;
         _force = other._force;
-        _deltaTime = other._deltaTime;
     }
 
-    public double? CalculatePassageTime(Train train)
+    public double? CalculatePassageTime(Train train, double deltaTime)
     {
         if (train.MaximumPermissibleForce < double.Abs(_force))
         {
@@ -37,14 +34,14 @@ public class ForceTrack : IRouteSegment
         while (curTraveledDistance < _length)
         {
             train.ApplyTheForce(_force);
-            double deltaDistance = train.CalculateDisplacementOverTime(_deltaTime);
+            double deltaDistance = train.CalculateDisplacementOverTime(deltaTime);
             if (deltaDistance <= 0)
             {
                 return null;
             }
 
             curTraveledDistance += deltaDistance;
-            elapsedTime += _deltaTime;
+            elapsedTime += deltaTime;
         }
 
         return elapsedTime;

@@ -3,9 +3,8 @@ namespace Itmo.ObjectOrientedProgramming.Lab1;
 public class Track : IRouteSegment
 {
     private readonly double _length;
-    private readonly double _deltaTime;
 
-    public Track(double length, double deltaTime)
+    public Track(double length)
     {
         if (length <= 0)
         {
@@ -13,16 +12,14 @@ public class Track : IRouteSegment
         }
 
         _length = length;
-        _deltaTime = deltaTime;
     }
 
     public Track(Track other)
     {
         _length = other._length;
-        _deltaTime = other._deltaTime;
     }
 
-    public double? CalculatePassageTime(Train train)
+    public double? CalculatePassageTime(Train train, double deltaTime)
     {
         if (train.Velocity <= 0)
         {
@@ -35,10 +32,10 @@ public class Track : IRouteSegment
         double elapsedTime = 0;
         while (curTraveledDistance < _length)
         {
-            double deltaDistance = train.CalculateDisplacementOverTime(_deltaTime);
+            double deltaDistance = train.CalculateDisplacementOverTime(deltaTime);
 
             curTraveledDistance += deltaDistance;
-            elapsedTime += _deltaTime;
+            elapsedTime += deltaTime;
         }
 
         return elapsedTime;

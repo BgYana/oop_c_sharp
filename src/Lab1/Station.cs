@@ -30,7 +30,7 @@ public class Station : IRouteSegment
         _stopTime = other._stopTime;
     }
 
-    public double? CalculatePassageTime(Train train)
+    public double? CalculatePassageTime(Train train,  double deltaTime)
     {
         return train.Velocity > _maxVelocity ? null : _stopTime;
     }
