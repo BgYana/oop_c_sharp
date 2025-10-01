@@ -1,6 +1,6 @@
 using Itmo.ObjectOrientedProgramming.Lab1.Exceptions;
 
-namespace Itmo.ObjectOrientedProgramming.Lab1;
+namespace Itmo.ObjectOrientedProgramming.Lab1.Values;
 
 public record TrainWeight
 {

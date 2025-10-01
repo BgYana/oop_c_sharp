@@ -1,6 +1,6 @@
 using Itmo.ObjectOrientedProgramming.Lab1.Exceptions;
 
-namespace Itmo.ObjectOrientedProgramming.Lab1.RouteSegments;
+namespace Itmo.ObjectOrientedProgramming.Lab1.RouteSegments.RouteValues;
 
 public record TrackLength
 {
