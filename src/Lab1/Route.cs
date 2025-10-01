@@ -1,24 +1,23 @@
+using Itmo.ObjectOrientedProgramming.Lab1.Exceptions;
+using Itmo.ObjectOrientedProgramming.Lab1.RouteSegments;
+
 namespace Itmo.ObjectOrientedProgramming.Lab1;
 
 public class Route
 {
-    private readonly List<IRouteSegment> _routeSegments = new();
-    private double _maxVelocityAtTheEnd;
+    public double MaxVelocityAtTheEnd { get; private set; }
 
-    public void AddSegment(ForceTrack forceTrack)
-    {
-        _routeSegments.Add(new ForceTrack(forceTrack));
-    }
+    private readonly List<IRouteSegment> _routeSegments = [];
 
-    public void AddSegment(Track track)
+    public void AddSegment(TrackBase track)
     {
-        _routeSegments.Add(new Track(track));
+        _routeSegments.Add(track);
     }
 
     public void AddStation(Station station)
     {
         ValidateStationAddition();
-        _routeSegments.Add(new Station(station));
+        _routeSegments.Add(station);
     }
 
     public void SetMaxVelocityAtTheEnd(double maxVelocityAtTheEnd)
@@ -28,12 +27,12 @@ public class Route
             throw new ArgumentException("The maximum stopping velocity must be non-negative");
         }
 
-        _maxVelocityAtTheEnd = maxVelocityAtTheEnd;
+        MaxVelocityAtTheEnd = maxVelocityAtTheEnd;
     }
 
     public bool PossibleToCompleteTheRoute(double velocity)
     {
-        return velocity <= _maxVelocityAtTheEnd;
+        return velocity <= MaxVelocityAtTheEnd;
     }
 
     public int GetLenght()

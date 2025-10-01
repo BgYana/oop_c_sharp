@@ -1,22 +1,24 @@
+using Itmo.ObjectOrientedProgramming.Lab1.Exceptions;
+
 namespace Itmo.ObjectOrientedProgramming.Lab1;
 
 public class Train
 {
     public double Velocity { get; private set; }
 
-    public double MaximumPermissibleForce { get; private set; }
+    public double MaximumPermissibleForce { get; }
 
-    private readonly double _weight;
+    private double Acceleration { get; set; }
 
-    private double _acceleration;
+    private TrainWeight Weight { get; }
 
     public Train(double weight, double maximumPermissibleForce)
     {
-        _weight = weight;
+        Weight = new TrainWeight(weight);
         MaximumPermissibleForce = maximumPermissibleForce;
 
         Velocity = 0;
-        _acceleration = 0;
+        Acceleration = 0;
     }
 
     public void ApplyTheForce(double force)
@@ -26,17 +28,17 @@ public class Train
             throw new ExcessiveForceException(force, MaximumPermissibleForce);
         }
 
-        _acceleration = force / _weight;
+        Acceleration = force / Weight.Weight;
     }
 
-    public double CalculateDisplacementOverTime(double time)
+    public double CalculateDisplacementOverTime(DeltaTime deltaTime)
     {
-        ApplyAcceleration(time);
-        return time * Velocity;
+        ApplyAcceleration(deltaTime);
+        return deltaTime.Time * Velocity;
     }
 
-    private void ApplyAcceleration(double deltaTime)
+    private void ApplyAcceleration(DeltaTime deltaTime)
     {
-        Velocity += _acceleration * deltaTime;
+        Velocity += Acceleration * deltaTime.Time;
     }
 }

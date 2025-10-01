@@ -1,3 +1,5 @@
+using Itmo.ObjectOrientedProgramming.Lab1.Exceptions;
+using Itmo.ObjectOrientedProgramming.Lab1.RouteSegments;
 using Xunit;
 
 namespace Itmo.ObjectOrientedProgramming.Lab1.Tests;
@@ -17,16 +19,16 @@ public class RouteTests
         route.SetMaxVelocityAtTheEnd(50);
 
         var simulation = new Simulation(train, route, deltaTime);
-        double? result = simulation.RunSimulation();
+        PassingRouteResult result = simulation.RunSimulation();
 
-        Assert.True(result.HasValue);
+        Assert.True(result.Result);
     }
 
     [Fact]
     public void ExceedingTheRouteVelocityLimitFailure()
     {
         var train = new Train(100, 1000);
-        const double deltaTime = 0.1;
+        const double deltaTime = 0.01;
         var route = new Route();
 
         route.AddSegment(new ForceTrack(100, 1000));
@@ -35,9 +37,9 @@ public class RouteTests
         route.SetMaxVelocityAtTheEnd(20);
 
         var simulation = new Simulation(train, route, deltaTime);
-        double? result = simulation.RunSimulation();
+        PassingRouteResult result = simulation.RunSimulation();
 
-        Assert.True(result.HasValue);
+        Assert.False(result.Result);
     }
 
     [Fact]
@@ -55,9 +57,9 @@ public class RouteTests
         route.SetMaxVelocityAtTheEnd(50);
 
         var simulation = new Simulation(train, route, deltaTime);
-        double? result = simulation.RunSimulation();
+        PassingRouteResult result = simulation.RunSimulation();
 
-        Assert.True(result.HasValue);
+        Assert.True(result.Result);
     }
 
     [Fact]
@@ -74,9 +76,9 @@ public class RouteTests
         route.SetMaxVelocityAtTheEnd(1000);
 
         var simulation = new Simulation(train, route, deltaTime);
-        double? result = simulation.RunSimulation();
+        PassingRouteResult result = simulation.RunSimulation();
 
-        Assert.True(result is null);
+        Assert.False(result.Result);
     }
 
     [Fact]
@@ -93,9 +95,9 @@ public class RouteTests
         route.SetMaxVelocityAtTheEnd(20);
 
         var simulation = new Simulation(train, route, deltaTime);
-        double? result = simulation.RunSimulation();
+        PassingRouteResult result = simulation.RunSimulation();
 
-        Assert.True(result.HasValue);
+        Assert.False(result.Result);
     }
 
     [Fact]
@@ -119,9 +121,9 @@ public class RouteTests
         route.SetMaxVelocityAtTheEnd(30);
 
         var simulation = new Simulation(train, route, deltaTime);
-        double? result = simulation.RunSimulation();
+        PassingRouteResult result = simulation.RunSimulation();
 
-        Assert.True(result.HasValue);
+        Assert.True(result.Result);
     }
 
     [Fact]
@@ -134,9 +136,9 @@ public class RouteTests
         route.AddSegment(new Track(100));
 
         var simulation = new Simulation(train, route, deltaTime);
-        double? result = simulation.RunSimulation();
+        PassingRouteResult result = simulation.RunSimulation();
 
-        Assert.True(result is null);
+        Assert.False(result.Result);
     }
 
     [Fact]
@@ -153,9 +155,9 @@ public class RouteTests
         route.AddSegment(new ForceTrack(segmentLength, -2 * forceY));
 
         var simulation = new Simulation(train, route, deltaTime);
-        double? result = simulation.RunSimulation();
+        PassingRouteResult result = simulation.RunSimulation();
 
-        Assert.True(result is null);
+        Assert.False(result.Result);
     }
 
     [Fact]
@@ -170,9 +172,9 @@ public class RouteTests
         route.SetMaxVelocityAtTheEnd(10);
 
         var simulation = new Simulation(train, route, deltaTime);
-        double? result = simulation.RunSimulation();
+        PassingRouteResult result = simulation.RunSimulation();
 
-        Assert.True(result.HasValue);
+        Assert.True(result.Result);
     }
 
     [Fact]
@@ -188,10 +190,10 @@ public class RouteTests
         route.SetMaxVelocityAtTheEnd(150);
 
         var simulation = new Simulation(train, route, deltaTime);
-        double? result = simulation.RunSimulation();
+        PassingRouteResult result = simulation.RunSimulation();
 
-        Assert.True(result.HasValue);
-        Assert.InRange(result.Value, 79.8, 80.2); // погрешность не более 0.01 * 2
+        Assert.True(result.Result);
+        Assert.InRange(result.Time, 79.8, 80.2); // погрешность не более 0.01 * 2
     }
 
     [Fact]
@@ -227,9 +229,9 @@ public class RouteTests
         route.SetMaxVelocityAtTheEnd(0.5);
 
         var simulation = new Simulation(train, route, deltaTime);
-        double? result = simulation.RunSimulation();
+        PassingRouteResult result = simulation.RunSimulation();
 
-        Assert.True(result.HasValue);
+        Assert.True(result.Result);
     }
 
     [Fact]
@@ -244,27 +246,27 @@ public class RouteTests
         route.SetMaxVelocityAtTheEnd(20);
 
         var simulation = new Simulation(train, route, deltaTime);
-        double? result = simulation.RunSimulation();
+        PassingRouteResult result = simulation.RunSimulation();
 
-        Assert.True(result is null);
+        Assert.False(result.Result);
     }
 
     [Fact]
     public void RouteSegmentWithNegativeLengthAndZeroForceThrowsException()
     {
-        Assert.Throws<InvalidRouteSegmentConfigurationException>(() => new Track(-100));
+        Assert.Throws<InitializationException>(() => new Track(-100));
     }
 
     [Fact]
     public void StationWithNegativeStopTimeThrowsException()
     {
-        Assert.Throws<InvalidStationConfigurationException>(() => new Station(10, -60));
+        Assert.Throws<InitializationException>(() => new Station(10, -60));
     }
 
     [Fact]
     public void StationWithNegativeMaxVelocityThrowsException()
     {
-        Assert.Throws<InvalidStationConfigurationException>(() => new Station(-10, 60));
+        Assert.Throws<InitializationException>(() => new Station(-10, 60));
     }
 
     [Fact]
