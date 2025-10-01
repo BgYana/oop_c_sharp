@@ -14,7 +14,12 @@ public class ForceTrack : TrackBase
     public override PassingSegmentResult ExecuteTrainMovement(Train train, DeltaTime deltaTime)
     {
         if (train.MaximumPermissibleForce < double.Abs(_force))
-            return new PassingSegmentResult(false, 0,  $"Force applied by segment exceeds the maximum possible force that can be applied to this train:\n force applied by segment: {_force}\n maximum force: {train.MaximumPermissibleForce}");
+        {
+            return new PassingSegmentResult(
+                false,
+                0,
+                $"Force applied by segment exceeds the maximum possible force that can be applied to this train:\n force applied by segment: {_force}\n maximum force: {train.MaximumPermissibleForce}");
+        }
 
         double curTraveledDistance = 0;
         double elapsedTime = 0;
