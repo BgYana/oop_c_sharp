@@ -1,39 +1,42 @@
+using Itmo.ObjectOrientedProgramming.Lab1.RouteSegments.RouteValues;
 using Itmo.ObjectOrientedProgramming.Lab1.Values;
 
 namespace Itmo.ObjectOrientedProgramming.Lab1.RouteSegments;
 
-public class ForceTrack : TrackBase
+public class ForceTrack : IRouteSegment
 {
-    private readonly double _force;
+    private TrackLength Length { get; }
 
-    public ForceTrack(double length, double force) : base(length)
+    private double Force { get; }
+
+    public ForceTrack(TrackLength length, double force)
     {
-        _force = force;
+        Length = length;
+        Force = force;
     }
 
-    public override PassingSegmentResult ExecuteTrainMovement(Train train, DeltaTime deltaTime)
+    public SegmentResult ExecuteTrainMovement(Train train, DeltaTime deltaTime)
     {
-        if (train.MaximumPermissibleForce < double.Abs(_force))
+        if (train.MaximumPermissibleForce < double.Abs(Force))
         {
-            return new PassingSegmentResult(
-                false,
+            return new SegmentResult.Failure(
                 0,
-                $"Force applied by segment exceeds the maximum possible force that can be applied to this train:\n force applied by segment: {_force}\n maximum force: {train.MaximumPermissibleForce}");
+                $"Force applied by segment exceeds the maximum possible force that can be applied to this train:\n force applied by segment: {Force}\n maximum force: {train.MaximumPermissibleForce}");
         }
 
         double curTraveledDistance = 0;
         double elapsedTime = 0;
         while (curTraveledDistance < Length.Length)
         {
-            train.ApplyTheForce(_force);
+            train.ApplyTheForce(Force);
             double deltaDistance = train.CalculateDisplacementOverTime(deltaTime);
             if (deltaDistance <= 0)
-                return new PassingSegmentResult(false, elapsedTime, "Train velocity is less than or equal to zero while moving on segment");
+                return new SegmentResult.Failure(elapsedTime, "Train velocity is less than or equal to zero while moving on segment");
 
             curTraveledDistance += deltaDistance;
             elapsedTime += deltaTime.Time;
         }
 
-        return new PassingSegmentResult(true, elapsedTime);
+        return new SegmentResult.Success(elapsedTime);
     }
 }

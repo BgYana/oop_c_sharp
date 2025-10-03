@@ -1,5 +1,7 @@
 using Itmo.ObjectOrientedProgramming.Lab1.Exceptions;
 using Itmo.ObjectOrientedProgramming.Lab1.RouteSegments;
+using Itmo.ObjectOrientedProgramming.Lab1.RouteSegments.RouteValues;
+using Itmo.ObjectOrientedProgramming.Lab1.Values;
 using Xunit;
 
 namespace Itmo.ObjectOrientedProgramming.Lab1.Tests;
@@ -9,271 +11,308 @@ public class RouteTests
     [Fact]
     public void ForceUsualSuccess()
     {
+        // Arrange
         var train = new Train(100, 1000);
         const double deltaTime = 0.1;
-        var route = new Route();
+        var segments = new List<IRouteSegment>
+        {
+            new ForceTrack(new TrackLength(100), 300),
+            new Track(new TrackLength(100)),
+        };
+        var route = new Route(segments, new MaxAllowedVelocity(50));
 
-        route.AddSegment(new ForceTrack(100, 300));
-        route.AddSegment(new Track(100));
+        // Act
+        RouteResult result = route.RunSimulation(train, new DeltaTime(deltaTime));
 
-        route.SetMaxVelocityAtTheEnd(50);
-
-        var simulation = new Simulation(train, route, deltaTime);
-        PassingRouteResult result = simulation.RunSimulation();
-
-        Assert.True(result.Result);
+        // Assert
+        Assert.IsType<RouteResult.Success>(result);
     }
 
     [Fact]
     public void ExceedingTheRouteVelocityLimitFailure()
     {
+        // Arrange
         var train = new Train(100, 1000);
         const double deltaTime = 0.01;
-        var route = new Route();
+        var segments = new List<IRouteSegment>
+        {
+            new ForceTrack(new TrackLength(100), 1000),
+            new Track(new TrackLength(100)),
+        };
+        var route = new Route(segments, new MaxAllowedVelocity(20));
 
-        route.AddSegment(new ForceTrack(100, 1000));
-        route.AddSegment(new Track(100));
+        // Act
+        RouteResult result = route.RunSimulation(train, new DeltaTime(deltaTime));
 
-        route.SetMaxVelocityAtTheEnd(20);
-
-        var simulation = new Simulation(train, route, deltaTime);
-        PassingRouteResult result = simulation.RunSimulation();
-
-        Assert.False(result.Result);
+        // Assert
+        Assert.IsType<RouteResult.Failure>(result);
     }
 
     [Fact]
     public void OneStationSuccess()
     {
+        // Arrange
         var train = new Train(100, 1000);
         const double deltaTime = 0.1;
-        var route = new Route();
+        var segments = new List<IRouteSegment>
+        {
+            new ForceTrack(new TrackLength(100), 1000),
+            new Track(new TrackLength(100)),
+            new Station(new MaxAllowedVelocity(50), new StopTime(40)),
+            new Track(new TrackLength(100)),
+        };
+        var route = new Route(segments, new MaxAllowedVelocity(50));
 
-        route.AddSegment(new ForceTrack(100, 1000));
-        route.AddSegment(new Track(100));
-        route.AddStation(new Station(50, 40));
-        route.AddSegment(new Track(100));
+        // Act
+        RouteResult result = route.RunSimulation(train, new DeltaTime(deltaTime));
 
-        route.SetMaxVelocityAtTheEnd(50);
-
-        var simulation = new Simulation(train, route, deltaTime);
-        PassingRouteResult result = simulation.RunSimulation();
-
-        Assert.True(result.Result);
+        // Assert
+        Assert.IsType<RouteResult.Success>(result);
     }
 
     [Fact]
     public void ExceedingTheStationVelocityLimitFailure()
     {
+        // Arrange
         var train = new Train(100, 1000);
         const double deltaTime = 0.1;
-        var route = new Route();
+        var segments = new List<IRouteSegment>
+        {
+            new ForceTrack(new TrackLength(100), 1000),
+            new Station(new MaxAllowedVelocity(20), new StopTime(40)),
+            new Track(new TrackLength(100)),
+        };
+        var route = new Route(segments, new MaxAllowedVelocity(1000));
 
-        route.AddSegment(new ForceTrack(100, 1000));
-        route.AddStation(new Station(20, 40));
-        route.AddSegment(new Track(100));
+        // Act
+        RouteResult result = route.RunSimulation(train, new DeltaTime(deltaTime));
 
-        route.SetMaxVelocityAtTheEnd(1000);
-
-        var simulation = new Simulation(train, route, deltaTime);
-        PassingRouteResult result = simulation.RunSimulation();
-
-        Assert.False(result.Result);
+        // Assert
+        Assert.IsType<RouteResult.Failure>(result);
     }
 
     [Fact]
     public void SuccessOnTheStationButExceedingTheRouteVelocityLimitFailure()
     {
+        // Arrange
         var train = new Train(100, 1000);
         const double deltaTime = 0.1;
-        var route = new Route();
+        var segments = new List<IRouteSegment>
+        {
+            new ForceTrack(new TrackLength(100), 1000),
+            new Station(new MaxAllowedVelocity(1000), new StopTime(40)),
+            new Track(new TrackLength(100)),
+        };
+        var route = new Route(segments, new MaxAllowedVelocity(20));
 
-        route.AddSegment(new ForceTrack(100, 1000));
-        route.AddStation(new Station(1000, 40));
-        route.AddSegment(new Track(100));
+        // Act
+        RouteResult result = route.RunSimulation(train, new DeltaTime(deltaTime));
 
-        route.SetMaxVelocityAtTheEnd(20);
-
-        var simulation = new Simulation(train, route, deltaTime);
-        PassingRouteResult result = simulation.RunSimulation();
-
-        Assert.False(result.Result);
+        // Assert
+        Assert.IsType<RouteResult.Failure>(result);
     }
 
     [Fact]
     public void ComplexRouteWithAccelerationAndDecelerationSuccess()
     {
+        // Arrange
         var train = new Train(100, 1000);
         const double deltaTime = 0.1;
-        var route = new Route();
+        var segments = new List<IRouteSegment>
+        {
+            new ForceTrack(new TrackLength(100), 1000),
+            new Track(new TrackLength(50)),
+            new ForceTrack(new TrackLength(100), -800),
+            new Station(new MaxAllowedVelocity(30), new StopTime(40)),
+            new Track(new TrackLength(50)),
+            new ForceTrack(new TrackLength(100), 1000),
+            new Track(new TrackLength(50)),
+            new ForceTrack(new TrackLength(100), -800),
+        };
+        var route = new Route(segments, new MaxAllowedVelocity(30));
 
-        route.AddSegment(new ForceTrack(100, 1000));
-        route.AddSegment(new Track(50));
-        route.AddSegment(new ForceTrack(100, -800));
+        // Act
+        RouteResult result = route.RunSimulation(train, new DeltaTime(deltaTime));
 
-        route.AddStation(new Station(30, 40));
-
-        route.AddSegment(new Track(50));
-        route.AddSegment(new ForceTrack(100, 1000));
-        route.AddSegment(new Track(50));
-        route.AddSegment(new ForceTrack(100, -800));
-
-        route.SetMaxVelocityAtTheEnd(30);
-
-        var simulation = new Simulation(train, route, deltaTime);
-        PassingRouteResult result = simulation.RunSimulation();
-
-        Assert.True(result.Result);
+        // Assert
+        Assert.IsType<RouteResult.Success>(result);
     }
 
     [Fact]
     public void OnlyUsualFailure()
     {
+        // Arrange
         var train = new Train(100, 1000);
         const double deltaTime = 0.1;
-        var route = new Route();
+        var segments = new List<IRouteSegment>
+        {
+            new Track(new TrackLength(100)),
+        };
+        var route = new Route(segments, new MaxAllowedVelocity(1000));
 
-        route.AddSegment(new Track(100));
+        // Act
+        RouteResult result = route.RunSimulation(train, new DeltaTime(deltaTime));
 
-        var simulation = new Simulation(train, route, deltaTime);
-        PassingRouteResult result = simulation.RunSimulation();
-
-        Assert.False(result.Result);
+        // Assert
+        Assert.IsType<RouteResult.Failure>(result);
     }
 
     [Fact]
     public void UnbalancedPowerSegmentsFailure()
     {
+        // Arrange
         var train = new Train(100, 1000);
         const double deltaTime = 0.01;
-        var route = new Route();
-
         const double segmentLength = 50;
         const double forceY = 800;
+        var segments = new List<IRouteSegment>
+        {
+            new ForceTrack(new TrackLength(segmentLength), forceY),
+            new ForceTrack(new TrackLength(segmentLength), -2 * forceY),
+        };
+        var route = new Route(segments, new MaxAllowedVelocity(1000));
 
-        route.AddSegment(new ForceTrack(segmentLength, forceY));
-        route.AddSegment(new ForceTrack(segmentLength, -2 * forceY));
+        // Act
+        RouteResult result = route.RunSimulation(train, new DeltaTime(deltaTime));
 
-        var simulation = new Simulation(train, route, deltaTime);
-        PassingRouteResult result = simulation.RunSimulation();
-
-        Assert.False(result.Result);
+        // Assert
+        Assert.IsType<RouteResult.Failure>(result);
     }
 
     [Fact]
     public void SimulationCalculatesExactDistanceWithConstantSpeedSuccess()
     {
+        // Arrange
         var train = new Train(100, 100);
         const double deltaTime = 0.01;
-        var route = new Route();
+        var segments = new List<IRouteSegment>
+        {
+            new ForceTrack(new TrackLength(5), 100),
+            new Track(new TrackLength(50)),
+        };
+        var route = new Route(segments, new MaxAllowedVelocity(10));
 
-        route.AddSegment(new ForceTrack(5, 100));
-        route.AddSegment(new Track(50));
-        route.SetMaxVelocityAtTheEnd(10);
+        // Act
+        RouteResult result = route.RunSimulation(train, new DeltaTime(deltaTime));
 
-        var simulation = new Simulation(train, route, deltaTime);
-        PassingRouteResult result = simulation.RunSimulation();
-
-        Assert.True(result.Result);
+        // Assert
+        Assert.IsType<RouteResult.Success>(result);
     }
 
     [Fact]
     public void Simulation_CalculatesCorrectTimeWithStationStopSuccess()
     {
+        // Arrange
         var train = new Train(100, 1000);
         const double deltaTime = 0.01;
-        var route = new Route();
+        var segments = new List<IRouteSegment>
+        {
+            new ForceTrack(new TrackLength(500), 500),
+            new Station(new MaxAllowedVelocity(80), new StopTime(60)),
+            new ForceTrack(new TrackLength(500), 500),
+        };
+        var route = new Route(segments, new MaxAllowedVelocity(150));
 
-        route.AddSegment(new ForceTrack(500, 500));
-        route.AddStation(new Station(80, 60));
-        route.AddSegment(new ForceTrack(500, 500));
-        route.SetMaxVelocityAtTheEnd(150);
+        // Act
+        RouteResult result = route.RunSimulation(train, new DeltaTime(deltaTime));
 
-        var simulation = new Simulation(train, route, deltaTime);
-        PassingRouteResult result = simulation.RunSimulation();
+        // Assert
+        Assert.IsType<RouteResult.Success>(result);
 
-        Assert.True(result.Result);
-        Assert.InRange(result.Time, 79.8, 80.2); // погрешность не более 0.01 * 2
-    }
-
-    [Fact]
-    public void AddStationWithoutSegmentsThrowsInvalidRouteConfigurationException()
-    {
-        var route = new Route();
-        var station = new Station(50, 40);
-
-        Assert.Throws<InvalidRouteConfigurationException>(() => route.AddStation(station));
-    }
-
-    [Fact]
-    public void TwoStationsRowThrowsInvalidRouteConfigurationException()
-    {
-        var route = new Route();
-
-        route.AddSegment(new ForceTrack(100, 1000));
-        route.AddStation(new Station(50, 40));
-        var station = new Station(30, 20);
-
-        Assert.Throws<InvalidRouteConfigurationException>(() => route.AddStation(station));
+        if (result is RouteResult.Success success)
+        {
+            Assert.InRange(success.Time, 79.8, 80.2); // погрешность не более 0.01 * 2
+        }
     }
 
     [Fact]
     public void TrainStopsExactlyAtRouteEndSuccess()
     {
+        // Arrange
         var train = new Train(100, 1000);
         const double deltaTime = 0.00001;
-        var route = new Route();
+        var segments = new List<IRouteSegment>
+        {
+            new ForceTrack(new TrackLength(100), 800),
+            new ForceTrack(new TrackLength(99.999), -800), // Торможение до полной остановки с учетом погрешности
+        };
+        var route = new Route(segments, new MaxAllowedVelocity(0.5));
 
-        route.AddSegment(new ForceTrack(100, 800));
-        route.AddSegment(new ForceTrack(99.999, -800)); // Торможение до полной остановки с учетом погрешности
-        route.SetMaxVelocityAtTheEnd(0.5);
+        // Act
+        RouteResult result = route.RunSimulation(train, new DeltaTime(deltaTime));
 
-        var simulation = new Simulation(train, route, deltaTime);
-        PassingRouteResult result = simulation.RunSimulation();
-
-        Assert.True(result.Result);
+        // Assert
+        Assert.IsType<RouteResult.Success>(result);
     }
 
     [Fact]
     public void MaximumForceApplicationFailure()
     {
+        // Arrange
         var train = new Train(100, 1000);
         const double deltaTime = 0.1;
-        var route = new Route();
+        var segments = new List<IRouteSegment>
+        {
+            new ForceTrack(new TrackLength(100), 1000), // Максимальная сила
+            new ForceTrack(new TrackLength(50), -1001), // Превышение максимальной силы
+        };
+        var route = new Route(segments, new MaxAllowedVelocity(20));
 
-        route.AddSegment(new ForceTrack(100, 1000)); // Максимальная сила
-        route.AddSegment(new ForceTrack(50, -1001)); // Превышение максимальной силы
-        route.SetMaxVelocityAtTheEnd(20);
+        // Act
+        RouteResult result = route.RunSimulation(train, new DeltaTime(deltaTime));
 
-        var simulation = new Simulation(train, route, deltaTime);
-        PassingRouteResult result = simulation.RunSimulation();
+        // Assert
+        Assert.IsType<RouteResult.Failure>(result);
+    }
 
-        Assert.False(result.Result);
+    [Fact]
+    public void StationAsFirstSegmentReturnsFailure()
+    {
+        // Arrange
+        var train = new Train(100, 1000);
+        const double deltaTime = 0.1;
+        var segments = new List<IRouteSegment>
+        {
+            new Station(new MaxAllowedVelocity(50), new StopTime(40)),
+            new Track(new TrackLength(100)),
+        };
+        var route = new Route(segments, new MaxAllowedVelocity(1000));
+
+        // Act
+        RouteResult result = route.RunSimulation(train, new DeltaTime(deltaTime));
+
+        // Assert
+        Assert.IsType<RouteResult.Failure>(result);
     }
 
     [Fact]
     public void RouteSegmentWithNegativeLengthAndZeroForceThrowsException()
     {
-        Assert.Throws<InitializationException>(() => new Track(-100));
+        // Arrange & Act & Assert
+        Assert.Throws<InitializationException>(() => new Track(new TrackLength(-100)));
     }
 
     [Fact]
     public void StationWithNegativeStopTimeThrowsException()
     {
-        Assert.Throws<InitializationException>(() => new Station(10, -60));
+        // Arrange & Act & Assert
+        Assert.Throws<InitializationException>(() => new Station(new MaxAllowedVelocity(10), new StopTime(-60)));
     }
 
     [Fact]
     public void StationWithNegativeMaxVelocityThrowsException()
     {
-        Assert.Throws<InitializationException>(() => new Station(-10, 60));
+        // Arrange & Act & Assert
+        Assert.Throws<InitializationException>(() => new Station(new MaxAllowedVelocity(-10), new StopTime(60)));
     }
 
     [Fact]
     public void ApplyTheForceWithForceExceedingMaximumThrowsExcessiveForceException()
     {
+        // Arrange
         var train = new Train(100, 500);
 
+        // Act & Assert
         Assert.Throws<ExcessiveForceException>(() => train.ApplyTheForce(600));
     }
 }

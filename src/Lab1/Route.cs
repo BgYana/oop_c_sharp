@@ -1,64 +1,43 @@
-using Itmo.ObjectOrientedProgramming.Lab1.Exceptions;
 using Itmo.ObjectOrientedProgramming.Lab1.RouteSegments;
+using Itmo.ObjectOrientedProgramming.Lab1.Values;
 
 namespace Itmo.ObjectOrientedProgramming.Lab1;
 
 public class Route
 {
-    public double MaxVelocityAtTheEnd { get; private set; }
+    private MaxAllowedVelocity MaxVelocityAtTheEnd { get; }
 
-    private readonly List<IRouteSegment> _routeSegments = [];
+    private List<IRouteSegment> RouteSegments { get; }
 
-    public void AddSegment(TrackBase track)
+    public Route(IReadOnlyCollection<IRouteSegment> routeSegments, MaxAllowedVelocity maxVelocityAtTheEnd)
     {
-        _routeSegments.Add(track);
-    }
-
-    public void AddStation(Station station)
-    {
-        ValidateStationAddition();
-        _routeSegments.Add(station);
-    }
-
-    public void SetMaxVelocityAtTheEnd(double maxVelocityAtTheEnd)
-    {
-        if (maxVelocityAtTheEnd < 0)
-        {
-            throw new ArgumentException("The maximum stopping velocity must be non-negative");
-        }
-
+        RouteSegments = routeSegments.ToList();
         MaxVelocityAtTheEnd = maxVelocityAtTheEnd;
     }
 
-    public bool PossibleToCompleteTheRoute(double velocity)
+    public RouteResult RunSimulation(Train train, DeltaTime deltaTime)
     {
-        return velocity <= MaxVelocityAtTheEnd;
-    }
+        double elapsedTime = 0;
+        int segmentIndex = 0;
 
-    public int GetLenght()
-    {
-        return _routeSegments.Count;
-    }
-
-    public IRouteSegment GetSegment(int index)
-    {
-        return _routeSegments[index];
-    }
-
-    private void ValidateStationAddition()
-    {
-        // Невозможно добавить станцию без сегментов
-        if (_routeSegments.Count == 0)
+        foreach (IRouteSegment currentSegment in RouteSegments)
         {
-            throw new InvalidRouteConfigurationException(
-                "Cannot add station: the route contains no segments");
+            SegmentResult currentResult = currentSegment.ExecuteTrainMovement(train, deltaTime);
+
+            if (currentResult is SegmentResult.Failure failure)
+            {
+                return new RouteResult.Failure(elapsedTime + failure.Time, $"Failure on segment №{segmentIndex}:\n" + failure.Comment);
+            }
+
+            elapsedTime += currentResult.Time;
+            segmentIndex++;
         }
 
-        // Невозможно добавить две станции подряд
-        if (_routeSegments[^1] is Station)
-        {
-            throw new InvalidRouteConfigurationException(
-                "Cannot add station: two stations cannot be added consecutively");
-        }
+        return !PossibleToCompleteTheRoute(train.Velocity) ? new RouteResult.Failure(elapsedTime, $"The train's velocity exceeds the permissible route completion velocity:\n route completion velocity: {MaxVelocityAtTheEnd}\n train velocity: {train.Velocity}\n") : new RouteResult.Success(elapsedTime);
+    }
+
+    private bool PossibleToCompleteTheRoute(double velocity)
+    {
+        return velocity <= MaxVelocityAtTheEnd.Velocity;
     }
 }
