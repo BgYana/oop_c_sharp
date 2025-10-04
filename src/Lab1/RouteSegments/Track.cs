@@ -5,11 +5,11 @@ namespace Itmo.ObjectOrientedProgramming.Lab1.RouteSegments;
 
 public class Track : IRouteSegment
 {
-    private TrackLength Length { get; }
+    private readonly TrackLength _length;
 
     public Track(TrackLength length)
     {
-        Length = length;
+        _length = length;
     }
 
     public SegmentResult ExecuteTrainMovement(Train train, DeltaTime deltaTime)
@@ -19,7 +19,7 @@ public class Track : IRouteSegment
 
         double curTraveledDistance = 0;
         double elapsedTime = 0;
-        while (curTraveledDistance < Length.Length)
+        while (curTraveledDistance < _length.Length)
         {
             double deltaDistance = train.CalculateDisplacementOverTime(deltaTime);
 
