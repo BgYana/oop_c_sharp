@@ -37,6 +37,7 @@ public class ForceTrack : IRouteSegment
             elapsedTime += deltaTime.Time;
         }
 
+        train.ApplyTheForce(0);
         return new SegmentResult.Success(elapsedTime);
     }
 }

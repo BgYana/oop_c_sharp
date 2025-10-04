@@ -1,18 +1,19 @@
 using Itmo.ObjectOrientedProgramming.Lab1.RouteSegments;
 using Itmo.ObjectOrientedProgramming.Lab1.Values;
+using System.Diagnostics;
 
 namespace Itmo.ObjectOrientedProgramming.Lab1;
 
 public class Route
 {
-    private MaxAllowedVelocity MaxVelocityAtTheEnd { get; }
+    private readonly MaxAllowedVelocity _maxVelocityAtTheEnd;
 
-    private List<IRouteSegment> RouteSegments { get; }
+    private readonly IReadOnlyCollection<IRouteSegment> _routeSegments;
 
     public Route(IReadOnlyCollection<IRouteSegment> routeSegments, MaxAllowedVelocity maxVelocityAtTheEnd)
     {
-        RouteSegments = routeSegments.ToList();
-        MaxVelocityAtTheEnd = maxVelocityAtTheEnd;
+        _routeSegments = routeSegments;
+        _maxVelocityAtTheEnd = maxVelocityAtTheEnd;
     }
 
     public RouteResult RunSimulation(Train train, DeltaTime deltaTime)
@@ -20,24 +21,40 @@ public class Route
         double elapsedTime = 0;
         int segmentIndex = 0;
 
-        foreach (IRouteSegment currentSegment in RouteSegments)
+        foreach (IRouteSegment currentSegment in _routeSegments)
         {
             SegmentResult currentResult = currentSegment.ExecuteTrainMovement(train, deltaTime);
 
             if (currentResult is SegmentResult.Failure failure)
             {
-                return new RouteResult.Failure(elapsedTime + failure.Time, $"Failure on segment №{segmentIndex}:\n" + failure.Comment);
+                return new RouteResult.Failure(
+                    elapsedTime + failure.Time,
+                    $"Failure on segment №{segmentIndex}:\n" + failure.Comment);
             }
 
-            elapsedTime += currentResult.Time;
-            segmentIndex++;
+            if (currentResult is SegmentResult.Success success)
+            {
+                elapsedTime += success.Time;
+                segmentIndex++;
+            }
+            else
+            {
+                throw new UnreachableException();
+            }
         }
 
-        return !PossibleToCompleteTheRoute(train.Velocity) ? new RouteResult.Failure(elapsedTime, $"The train's velocity exceeds the permissible route completion velocity:\n route completion velocity: {MaxVelocityAtTheEnd}\n train velocity: {train.Velocity}\n") : new RouteResult.Success(elapsedTime);
+        if (!PossibleToCompleteTheRoute(train.Velocity))
+        {
+            return new RouteResult.Failure(
+                elapsedTime,
+                $"The train' velocity exceeds the permissible route completion velocity:\n route completion velocity: {_maxVelocityAtTheEnd}\n train velocity: {train.Velocity}\n");
+        }
+
+        return new RouteResult.Success(elapsedTime);
     }
 
     private bool PossibleToCompleteTheRoute(double velocity)
     {
-        return velocity <= MaxVelocityAtTheEnd.Velocity;
+        return velocity <= _maxVelocityAtTheEnd.Velocity;
     }
 }

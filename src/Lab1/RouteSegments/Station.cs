@@ -17,8 +17,11 @@ public class Station : IRouteSegment
 
     public SegmentResult ExecuteTrainMovement(Train train, DeltaTime deltaTime)
     {
-        return (train.Velocity > _maxVelocity.Velocity || train.Velocity == 0) ?
-            new SegmentResult.Failure(0, $"Train velocity exceeds the maximum allowable arrival velocity for station:\n train velocity: {train.Velocity}\n maximum station arrival velocity: {_maxVelocity.Velocity}")
-            : new SegmentResult.Success(_stopTime.Time);
+        if (train.Velocity > _maxVelocity.Velocity || train.Velocity == 0)
+        {
+            return new SegmentResult.Failure(0, $"Train velocity exceeds the maximum allowable arrival velocity for station:\n train velocity: {train.Velocity}\n maximum station arrival velocity: {_maxVelocity.Velocity}");
+        }
+
+        return new SegmentResult.Success(_stopTime.Time);
     }
 }

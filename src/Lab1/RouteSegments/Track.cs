@@ -17,8 +17,6 @@ public class Track : IRouteSegment
         if (train.Velocity <= 0)
             return new SegmentResult.Failure(0, "Train velocity is less than or equal to zero while moving on segment");
 
-        train.ApplyTheForce(0);
-
         double curTraveledDistance = 0;
         double elapsedTime = 0;
         while (curTraveledDistance < Length.Length)
