@@ -16,7 +16,7 @@ public class LoggedRecipient : IRecipient
 
     public void ReceiveMessage(Message message)
     {
-            _recipient.ReceiveMessage(message);
-            _messageLogger.Log(message);
+        _recipient.ReceiveMessage(message);
+        _messageLogger.Log(message);
     }
 }
