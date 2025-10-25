@@ -417,7 +417,7 @@ public class MessageDistributionSystemTests
     }
 
     [Fact]
-    public void ReceiveMessage_WhenNoSuspiciousWords_ShouldNotTriggerNotification()
+    public void WhenNoSuspiciousWordsShouldNotTriggerNotification()
     {
         // Arrange
         var mockRecipient = new Mock<IRecipient>();
