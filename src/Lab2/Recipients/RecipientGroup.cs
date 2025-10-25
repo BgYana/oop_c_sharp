@@ -21,7 +21,7 @@ public class RecipientGroup : IRecipient
 
     public bool AddRecipient(IRecipient recipient)
     {
-        if (_recipients.Contains(recipient))
+        if (_recipients.Contains(recipient) || recipient == this)
         {
             return false;
         }
