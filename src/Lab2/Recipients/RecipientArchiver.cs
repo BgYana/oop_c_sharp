@@ -3,10 +3,17 @@ using Itmo.ObjectOrientedProgramming.Lab2.Messages;
 
 namespace Itmo.ObjectOrientedProgramming.Lab2.Recipients;
 
-public class RecipientArchiver(IArchiver archiver) : IRecipient
+public class RecipientArchiver : IRecipient
 {
+    private readonly IArchiver _archiver;
+
+    public RecipientArchiver(IArchiver archiver)
+    {
+        _archiver = archiver;
+    }
+
     public void ReceiveMessage(Message message)
     {
-        archiver.ArchiveMessage(message);
+        _archiver.ArchiveMessage(message);
     }
 }

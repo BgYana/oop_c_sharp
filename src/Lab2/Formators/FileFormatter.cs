@@ -1,5 +1,3 @@
-using Itmo.ObjectOrientedProgramming.Lab2.Messages;
-
 namespace Itmo.ObjectOrientedProgramming.Lab2.Formators;
 
 public class FileFormatter : IFormatter
@@ -11,15 +9,15 @@ public class FileFormatter : IFormatter
         _filePath = filePath;
     }
 
-    public void WriteHeader(Header header)
+    public void WriteTitle(string title)
     {
         using var writer = new StreamWriter(_filePath);
-        writer.WriteLine($"# {header.Title}");
+        writer.WriteLine(title);
     }
 
-    public void WriteBody(Body body)
+    public void WriteBody(string body)
     {
         using var writer = new StreamWriter(_filePath);
-        writer.WriteLine($"{body.Text}");
+        writer.WriteLine(body);
     }
 }

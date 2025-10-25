@@ -1,10 +1,9 @@
 using Itmo.ObjectOrientedProgramming.Lab2.Messages;
-using Itmo.ObjectOrientedProgramming.Lab2.Recipients;
 using Itmo.ObjectOrientedProgramming.Lab2.UserMessageStorages;
 
 namespace Itmo.ObjectOrientedProgramming.Lab2.Users;
 
-public class User : IRecipient
+public class User
 {
     private readonly IUserMessageStorage _userMessageStorage;
 
@@ -28,21 +27,17 @@ public class User : IRecipient
         return _userMessageStorage.ShowMessages();
     }
 
-    public void MarkAsRead(MessageId messageId)
+    public bool MarkAsRead(MessageId messageId)
     {
         IReadOnlyList<UserMessage> messages = _userMessageStorage.ShowMessages();
         UserMessage? userMessage = messages.FirstOrDefault(m => m.MessageId == messageId);
 
-        if (userMessage == null)
+        if (userMessage == null || userMessage.Status == MessageStatus.Read)
         {
-            throw new MessageNotFoundException($"Message with id {messageId.Id} not found");
-        }
-
-        if (userMessage.Status == MessageStatus.Read)
-        {
-            throw new ReadingMessageException($"Message with id {messageId.Id} has already been read");
+            return false;
         }
 
         userMessage.MarkAsRead();
+        return true;
     }
 }

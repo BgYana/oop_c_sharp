@@ -1,26 +1,39 @@
 namespace Itmo.ObjectOrientedProgramming.Lab2.Recipients;
 
-public class RecipientGroup(ICollection<IRecipient> recipients) : IRecipient
+public class RecipientGroup : IRecipient
 {
+    private readonly ICollection<IRecipient> _recipients;
+
+    public RecipientGroup(ICollection<IRecipient> recipients)
+    {
+        _recipients = recipients;
+    }
+
     public RecipientGroup() : this([]) { }
 
     public void ReceiveMessage(Messages.Message message)
     {
-        foreach (IRecipient recipient in recipients)
+        foreach (IRecipient recipient in _recipients)
         {
             recipient.ReceiveMessage(message);
         }
     }
 
-    public void AddRecipient(IRecipient recipient)
+    public bool AddRecipient(IRecipient recipient)
     {
-        recipients.Add(recipient);
+        if (_recipients.Contains(recipient))
+        {
+            return false;
+        }
+
+        _recipients.Add(recipient);
+        return true;
     }
 
     public bool RemoveRecipient(IRecipient recipient)
     {
-        return recipients.Remove(recipient);
+        return _recipients.Remove(recipient);
     }
 
-    public int RecipientsCount => recipients.Count;
+    public int RecipientsCount => _recipients.Count;
 }

@@ -3,35 +3,25 @@ using Itmo.ObjectOrientedProgramming.Lab2.Recipients;
 
 namespace Itmo.ObjectOrientedProgramming.Lab2.Topics;
 
-public class Topic(string name, ICollection<IRecipient> recipients)
+public class Topic
 {
+    public string Name { get; }
+
+    private readonly ICollection<IRecipient> _recipients;
+
     public Topic(string name) : this(name, []) { }
 
-    public string Name { get; } = name;
+    public Topic(string name, ICollection<IRecipient> recipients)
+    {
+        Name = name;
+        _recipients = recipients;
+    }
 
     public void SendMessage(Message message)
     {
-        foreach (IRecipient recipient in recipients)
+        foreach (IRecipient recipient in _recipients)
         {
             recipient.ReceiveMessage(message);
         }
     }
-
-    public void AddRecipient(IRecipient recipient)
-    {
-        if (recipients.Contains(recipient))
-            throw new EditingTopicException($"Recipient is already added to topic '{Name}'");
-
-        recipients.Add(recipient);
-    }
-
-    public void RemoveRecipient(IRecipient recipient)
-    {
-        if (!recipients.Contains(recipient))
-            throw new EditingTopicException($"Recipient '{recipient}' not found in topic '{Name}'");
-
-        recipients.Remove(recipient);
-    }
-
-    public int RecipientsCount => recipients.Count;
 }

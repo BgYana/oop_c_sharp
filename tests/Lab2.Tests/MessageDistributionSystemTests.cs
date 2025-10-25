@@ -59,7 +59,7 @@ public class MessageDistributionSystemTests
         user.MarkAsRead(user.ShowMessages().First().MessageId);
 
         // Act & Assert
-        Assert.Throws<ReadingMessageException>(() => user.MarkAsRead(user.ShowMessages().First().MessageId));
+        Assert.False(user.MarkAsRead(user.ShowMessages().First().MessageId));
     }
 
     [Fact]
@@ -70,7 +70,7 @@ public class MessageDistributionSystemTests
         user.ReceiveMessage(GetEmptyMessage(MessageImportance.Low));
 
         // Act & Assert
-        Assert.Throws<MessageNotFoundException>(() => user.MarkAsRead(new MessageId(1)));
+        Assert.False(user.MarkAsRead(new MessageId(1)));
     }
 
     [Fact]
@@ -93,16 +93,16 @@ public class MessageDistributionSystemTests
     {
         // Arrange
         var mockRecipient = new Mock<IRecipient>();
-        var mockLogger = new Mock<IMessageLogger>();
+        var mockLogger = new Mock<ILogger>();
         var loggedRecipient = new LoggedRecipient(mockRecipient.Object, mockLogger.Object);
-        Message testMessage = GetEmptyMessage(MessageImportance.Low);
+        var testMessage = new Message(new Header("Header"), new Body("Body"), MessageImportance.Low);
 
         // Act
         loggedRecipient.ReceiveMessage(testMessage);
 
         // Assert
         mockRecipient.Verify(x => x.ReceiveMessage(testMessage), Times.Once);
-        mockLogger.Verify(x => x.Log(testMessage), Times.Once);
+        mockLogger.Verify(x => x.Log("Header\nBody"), Times.Once);
     }
 
     [Fact]
@@ -169,8 +169,8 @@ public class MessageDistributionSystemTests
         archiver.ArchiveMessage(message);
 
         // Assert
-        mockFormatter.Verify(f => f.WriteHeader(message.Header), Times.Once);
-        mockFormatter.Verify(f => f.WriteBody(message.Body), Times.Once);
+        mockFormatter.Verify(f => f.WriteTitle(message.Header.Title), Times.Once);
+        mockFormatter.Verify(f => f.WriteBody(message.Body.Text), Times.Once);
     }
 
     [Fact]
@@ -249,59 +249,9 @@ public class MessageDistributionSystemTests
         topic.SendMessage(message);
 
         // Assert
+        Assert.Equal("topic", topic.Name);
         mockRecipient0.Verify(x => x.ReceiveMessage(message), Times.Once);
         mockRecipient0.Verify(x => x.ReceiveMessage(message), Times.Once);
-    }
-
-    [Fact]
-    public void TopicAddRecipients()
-    {
-        // Arrange
-        Message message = GetEmptyMessage(MessageImportance.Low);
-
-        var mockRecipient0 = new Mock<IRecipient>();
-        var mockRecipient1 = new Mock<IRecipient>();
-
-        IRecipient recipient0Obj = mockRecipient0.Object;
-        IRecipient recipient1Obj = mockRecipient1.Object;
-
-        var topic = new Topic("topic");
-
-        // Act
-        topic.AddRecipient(recipient0Obj);
-        topic.AddRecipient(recipient1Obj);
-        topic.SendMessage(message);
-
-        // Assert
-        Assert.Equal(2, topic.RecipientsCount);
-
-        mockRecipient0.Verify(x => x.ReceiveMessage(message), Times.Once);
-        mockRecipient1.Verify(x => x.ReceiveMessage(message), Times.Once);
-    }
-
-    [Fact]
-    public void TopicDeleteRecipients()
-    {
-        // Arrange
-        Message message = GetEmptyMessage(MessageImportance.Low);
-
-        var mockRecipient0 = new Mock<IRecipient>();
-        var mockRecipient1 = new Mock<IRecipient>();
-
-        IRecipient recipient0Obj = mockRecipient0.Object;
-        IRecipient recipient1Obj = mockRecipient1.Object;
-
-        var topic = new Topic("topic", [recipient0Obj, recipient1Obj]);
-
-        // Act
-        topic.RemoveRecipient(recipient0Obj);
-        topic.SendMessage(message);
-
-        // Assert
-        Assert.Equal(1, topic.RecipientsCount);
-
-        mockRecipient0.Verify(x => x.ReceiveMessage(message), Times.Never);
-        mockRecipient1.Verify(x => x.ReceiveMessage(message), Times.Once);
     }
 
     [Fact]
@@ -337,12 +287,11 @@ public class MessageDistributionSystemTests
 
         var recipientGroup = new RecipientGroup();
 
-        // Act
-        recipientGroup.AddRecipient(recipient1Obj);
-        recipientGroup.AddRecipient(recipient0Obj);
+        // Act && Assert
+        Assert.True(recipientGroup.AddRecipient(recipient1Obj));
+        Assert.True(recipientGroup.AddRecipient(recipient0Obj));
         recipientGroup.ReceiveMessage(message);
 
-        // Assert
         Assert.Equal(2, recipientGroup.RecipientsCount);
 
         mockRecipient0.Verify(x => x.ReceiveMessage(message), Times.Once);
@@ -363,11 +312,10 @@ public class MessageDistributionSystemTests
 
         var recipientGroup = new RecipientGroup([recipient0Obj, recipient1Obj]);
 
-        // Act
-        recipientGroup.RemoveRecipient(recipient0Obj);
+        // Act && Assert
+        Assert.True(recipientGroup.RemoveRecipient(recipient0Obj));
         recipientGroup.ReceiveMessage(message);
 
-        // Assert
         Assert.Equal(1, recipientGroup.RecipientsCount);
 
         mockRecipient0.Verify(x => x.ReceiveMessage(message), Times.Never);
@@ -402,7 +350,6 @@ public class MessageDistributionSystemTests
         string[] suspiciousWords = ["confidential", "hack"];
 
         var notificationRecipient = new NotificationSystemRecipient(
-            mockRecipient.Object,
             mockNotificationSystem.Object,
             suspiciousWords);
 
@@ -413,19 +360,16 @@ public class MessageDistributionSystemTests
 
         // Assert
         mockNotificationSystem.Verify(x => x.Notify(), Times.Once);
-        mockRecipient.Verify(x => x.ReceiveMessage(message), Times.Once);
     }
 
     [Fact]
     public void WhenNoSuspiciousWordsShouldNotTriggerNotification()
     {
         // Arrange
-        var mockRecipient = new Mock<IRecipient>();
         var mockNotificationSystem = new Mock<INotificationSystem>();
         string[] suspiciousWords = ["confidential", "hack"];
 
         var alertRecipient = new NotificationSystemRecipient(
-            mockRecipient.Object,
             mockNotificationSystem.Object,
             suspiciousWords);
 
@@ -436,6 +380,21 @@ public class MessageDistributionSystemTests
 
         // Assert
         mockNotificationSystem.Verify(x => x.Notify(), Times.Never);
-        mockRecipient.Verify(x => x.ReceiveMessage(message), Times.Once);
+    }
+
+    [Fact]
+    public void MarkDownFormatterCallFormatterMethods()
+    {
+        // Arrange
+        var mockFormatter = new Mock<IFormatter>();
+        var markDownFormatter = new MarkDownFormatter(mockFormatter.Object);
+
+        // Act
+        markDownFormatter.WriteTitle("Title");
+        markDownFormatter.WriteBody("Body");
+
+        // Assert
+        mockFormatter.Verify(x => x.WriteTitle("#Title"), Times.Once);
+        mockFormatter.Verify(x => x.WriteBody("Body"), Times.Once);
     }
 }

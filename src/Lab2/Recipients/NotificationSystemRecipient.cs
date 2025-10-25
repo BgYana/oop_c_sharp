@@ -5,16 +5,13 @@ namespace Itmo.ObjectOrientedProgramming.Lab2.Recipients;
 
 public class NotificationSystemRecipient : IRecipient
 {
-    private readonly IRecipient _recipient;
     private readonly INotificationSystem _notificationSystem;
     private readonly IReadOnlyCollection<string> _suspiciousWords;
 
     public NotificationSystemRecipient(
-        IRecipient recipient,
         INotificationSystem notificationSystem,
         IReadOnlyCollection<string> suspiciousWords)
     {
-        _recipient = recipient;
         _notificationSystem = notificationSystem;
         _suspiciousWords = suspiciousWords;
     }
@@ -25,8 +22,6 @@ public class NotificationSystemRecipient : IRecipient
         {
             _notificationSystem.Notify();
         }
-
-        _recipient.ReceiveMessage(message);
     }
 
     private bool ContainsSuspiciousWords(Message message)

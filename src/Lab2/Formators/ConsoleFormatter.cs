@@ -1,16 +1,14 @@
-using Itmo.ObjectOrientedProgramming.Lab2.Messages;
-
 namespace Itmo.ObjectOrientedProgramming.Lab2.Formators;
 
 public class ConsoleFormatter : IFormatter
 {
-    public void WriteHeader(Header header)
+    public void WriteTitle(string title)
     {
-        Console.WriteLine($"# {header.Title}");
+        Console.WriteLine(title);
     }
 
-    public void WriteBody(Body body)
+    public void WriteBody(string body)
     {
-        Console.WriteLine($"{body.Text}");
+        Console.WriteLine(body);
     }
 }

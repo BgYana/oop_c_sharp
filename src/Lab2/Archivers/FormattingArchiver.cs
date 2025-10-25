@@ -3,11 +3,18 @@ using Itmo.ObjectOrientedProgramming.Lab2.Messages;
 
 namespace Itmo.ObjectOrientedProgramming.Lab2.Archivers;
 
-public class FormattingArchiver(IFormatter formatter) : IArchiver
+public class FormattingArchiver : IArchiver
 {
+    private readonly IFormatter _formatter;
+
+    public FormattingArchiver(IFormatter formatter)
+    {
+        _formatter = formatter;
+    }
+
     public void ArchiveMessage(Message message)
     {
-        formatter.WriteHeader(message.Header);
-        formatter.WriteBody(message.Body);
+        _formatter.WriteTitle(message.Header.Title);
+        _formatter.WriteBody(message.Body.Text);
     }
 }
