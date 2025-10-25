@@ -7,6 +7,6 @@ public class RecipientUser(User user) : IRecipient
 {
     public void ReceiveMessage(Message message)
     {
-        user.SendMessage(message);
+        user.ReceiveMessage(message);
     }
 }

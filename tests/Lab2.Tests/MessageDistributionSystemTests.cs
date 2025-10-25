@@ -2,6 +2,7 @@ using Itmo.ObjectOrientedProgramming.Lab2.Archivers;
 using Itmo.ObjectOrientedProgramming.Lab2.Archivers.Buffers;
 using Itmo.ObjectOrientedProgramming.Lab2.Formators;
 using Itmo.ObjectOrientedProgramming.Lab2.Messages;
+using Itmo.ObjectOrientedProgramming.Lab2.NotificationSystem;
 using Itmo.ObjectOrientedProgramming.Lab2.Recipients;
 using Itmo.ObjectOrientedProgramming.Lab2.Recipients.Logger;
 using Itmo.ObjectOrientedProgramming.Lab2.Topics;
@@ -27,7 +28,7 @@ public class MessageDistributionSystemTests
         Message message = GetEmptyMessage(MessageImportance.Low);
 
         // Act
-        user.SendMessage(message);
+        user.ReceiveMessage(message);
 
         // Assert
         Assert.Contains(user.ShowMessages(), um => um.Message == message);
@@ -40,7 +41,7 @@ public class MessageDistributionSystemTests
         var user = new User();
         Message message = GetEmptyMessage(MessageImportance.Low);
 
-        user.SendMessage(message);
+        user.ReceiveMessage(message);
 
         // Act
         user.MarkAsRead(user.ShowMessages().First().MessageId);
@@ -54,7 +55,7 @@ public class MessageDistributionSystemTests
     {
         // Arrange
         var user = new User();
-        user.SendMessage(GetEmptyMessage(MessageImportance.Low));
+        user.ReceiveMessage(GetEmptyMessage(MessageImportance.Low));
         user.MarkAsRead(user.ShowMessages().First().MessageId);
 
         // Act & Assert
@@ -66,7 +67,7 @@ public class MessageDistributionSystemTests
     {
         // Arrange
         var user = new User();
-        user.SendMessage(GetEmptyMessage(MessageImportance.Low));
+        user.ReceiveMessage(GetEmptyMessage(MessageImportance.Low));
 
         // Act & Assert
         Assert.Throws<MessageNotFoundException>(() => user.MarkAsRead(new MessageId(1)));
@@ -213,7 +214,7 @@ public class MessageDistributionSystemTests
         Message message = GetEmptyMessage(MessageImportance.Low);
 
         // Act
-        user.SendMessage(message);
+        user.ReceiveMessage(message);
 
         // Assert
         mockStorage.Verify(x => x.AddMessage(message), Times.Once);
@@ -390,5 +391,51 @@ public class MessageDistributionSystemTests
 
         // Assert
         Assert.Equal(2, user.ShowMessages().Count);
+    }
+
+    [Fact]
+    public void WhenSuspiciousWordFoundTriggerNotification()
+    {
+        // Arrange
+        var mockRecipient = new Mock<IRecipient>();
+        var mockNotificationSystem = new Mock<INotificationSystem>();
+        string[] suspiciousWords = ["confidential", "hack"];
+
+        var notificationRecipient = new NotificationSystemRecipient(
+            mockRecipient.Object,
+            mockNotificationSystem.Object,
+            suspiciousWords);
+
+        var message = new Message(new Header("HACKING the system"), new Body("This is confidential information"), MessageImportance.High);
+
+        // Act
+        notificationRecipient.ReceiveMessage(message);
+
+        // Assert
+        mockNotificationSystem.Verify(x => x.Notify(), Times.Once);
+        mockRecipient.Verify(x => x.ReceiveMessage(message), Times.Once);
+    }
+
+    [Fact]
+    public void ReceiveMessage_WhenNoSuspiciousWords_ShouldNotTriggerNotification()
+    {
+        // Arrange
+        var mockRecipient = new Mock<IRecipient>();
+        var mockNotificationSystem = new Mock<INotificationSystem>();
+        string[] suspiciousWords = ["confidential", "hack"];
+
+        var alertRecipient = new NotificationSystemRecipient(
+            mockRecipient.Object,
+            mockNotificationSystem.Object,
+            suspiciousWords);
+
+        var message = new Message(new Header("Regular meeting"), new Body("Hello everyone"), MessageImportance.Medium);
+
+        // Act
+        alertRecipient.ReceiveMessage(message);
+
+        // Assert
+        mockNotificationSystem.Verify(x => x.Notify(), Times.Never);
+        mockRecipient.Verify(x => x.ReceiveMessage(message), Times.Once);
     }
 }
