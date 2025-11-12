@@ -4,19 +4,11 @@ using Itmo.ObjectOrientedProgramming.Lab3.PlayersTable;
 using Itmo.ObjectOrientedProgramming.Lab3.Spells;
 
 using Xunit;
-using Xunit.Abstractions;
 
 namespace Itmo.ObjectOrientedProgramming.Lab3.Tests;
 
 public class TableTests
 {
-    private readonly ITestOutputHelper _output;
-
-    public TableTests(ITestOutputHelper output)
-    {
-        _output = output;
-    }
-
     [Fact]
     public void AddMoreThanMaximumCreaturesNumber()
     {
@@ -55,18 +47,6 @@ public class TableTests
 
         // Assert
         var actualCreatures = table.GetCreatures().ToList();
-
-        // Отладочная информация через ITestOutputHelper
-        for (int i = 0; i < expectedCreatures.Count; i++)
-        {
-            ICreature expected = expectedCreatures[i];
-            ICreature actual = actualCreatures[i];
-            bool areEqual = expected.EqualsTypesAndConfigurations(actual);
-
-            _output.WriteLine($"Index {i}: Equal = {areEqual}");
-            _output.WriteLine($"  Expected: {expected.GetType().Name} - HP: {expected.Health}, ATK: {expected.Attack}");
-            _output.WriteLine($"  Actual:   {actual.GetType().Name} - HP: {actual.Health}, ATK: {actual.Attack}");
-        }
 
         for (int i = 0; i < expectedCreatures.Count; i++)
         {
