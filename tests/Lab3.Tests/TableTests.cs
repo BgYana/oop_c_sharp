@@ -19,11 +19,11 @@ public class TableTests
         bool result;
         for (int i = 0; i < Table.MaxCountCreature; i++)
         {
-            result = table.TryAddCreature(new AmuletMasterBuilderFactory().GetBuilder().Build());
+            result = table.TryAddCreature(new AmuletMasterBuilderFactory().Create().Build());
             Assert.True(result);
         }
 
-        result = table.TryAddCreature(new AmuletMasterBuilderFactory().GetBuilder().Build());
+        result = table.TryAddCreature(new AmuletMasterBuilderFactory().Create().Build());
         Assert.False(result);
     }
 
@@ -34,9 +34,9 @@ public class TableTests
         var table = new Table();
         var expectedCreatures = new List<ICreature>()
         {
-            new AmuletMasterBuilderFactory().GetBuilder().Build(),
-            new BattleAnalystBuilderFactory().GetBuilder().Build(),
-            new ImmortalHorrorBuilderFactory().GetBuilder().Build(),
+            new AmuletMasterBuilderFactory().Create().Build(),
+            new BattleAnalystBuilderFactory().Create().Build(),
+            new ImmortalHorrorBuilderFactory().Create().Build(),
         };
 
         // Act
@@ -68,7 +68,7 @@ public class TableTests
     {
         // Arrange
         var table = new Table();
-        ICreature viciousWarrior = new ViciousWarriorBuilderFactory().GetBuilder().Build();
+        ICreature viciousWarrior = new ViciousWarriorBuilderFactory().Create().Build();
         table.TryAddCreature(viciousWarrior);
 
         // Act

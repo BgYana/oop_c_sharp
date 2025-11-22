@@ -16,8 +16,8 @@ public abstract class CreatureBase : ICreature
 
     protected CreatureBase(CreatureBase other)
     {
-        Health = other.Health with { };
-        Attack = other.Attack with { };
+        Health = other.Health;
+        Attack = other.Attack;
     }
 
     public bool IsAlive()
@@ -30,22 +30,29 @@ public abstract class CreatureBase : ICreature
         return IsAlive() && (Attack.Value > 0);
     }
 
-    public virtual void CauseDamage(ICreature? other)
+    public virtual void CauseDamage(ICreature target)
     {
-        ArgumentNullException.ThrowIfNull(other);
-        other.GetDamage(this);
+        target.GetDamage(this);
     }
 
-    public virtual void GetDamage(ICreature? other)
+    public virtual void GetDamage(ICreature attacker)
     {
-        ArgumentNullException.ThrowIfNull(other);
-
-        Health = new CreatureHealth(Health.Value - other.Attack.Value);
+        Health = new CreatureHealth(Health.Value - attacker.Attack.Value);
     }
 
     public abstract ICreature Clone();
 
-    public abstract ICreature CLoneWithConfigurations(CreatureHealth health, CreatureAttack attack);
+    public ICreature ChangeHealth(CreatureHealth newHealth)
+    {
+        Health = newHealth;
+        return this;
+    }
+
+    public ICreature ChangeAttack(CreatureAttack newAttack)
+    {
+        Attack = newAttack;
+        return this;
+    }
 
     public bool EqualsTypesAndConfigurations(ICreature? other)
     {

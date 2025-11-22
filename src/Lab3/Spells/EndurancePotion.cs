@@ -11,6 +11,6 @@ public class EndurancePotion : ISpell
     {
         int originHealthValue = creature.Health.Value;
 
-        return creature.CLoneWithConfigurations(new CreatureHealth(originHealthValue + Boost), creature.Attack);
+        return creature.ChangeHealth(new CreatureHealth(originHealthValue + Boost));
     }
 }

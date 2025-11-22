@@ -12,13 +12,15 @@ public interface ICreature
 
     bool CanAttack();
 
-    void CauseDamage(ICreature other);
+    void CauseDamage(ICreature target);
 
-    void GetDamage(ICreature other);
+    void GetDamage(ICreature attacker);
 
     bool EqualsTypesAndConfigurations(ICreature? other);
 
     ICreature Clone();
 
-    ICreature CLoneWithConfigurations(CreatureHealth health, CreatureAttack attack);
+    ICreature ChangeHealth(CreatureHealth newHealth);
+
+    ICreature ChangeAttack(CreatureAttack newAttack);
 }

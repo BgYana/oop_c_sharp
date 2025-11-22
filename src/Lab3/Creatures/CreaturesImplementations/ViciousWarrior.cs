@@ -10,21 +10,16 @@ public class ViciousWarrior : CreatureBase
 
     private ViciousWarrior(ViciousWarrior other) : base(other) { }
 
-    public static ICreatureConfigurationSelector GetBuilder() => new ViciousWarriorBuilder();
+    public static ICreatureAttackSelector GetBuilder() => new ViciousWarriorBuilder();
 
     public override ICreature Clone()
     {
         return new ViciousWarrior(this);
     }
 
-    public override ICreature CLoneWithConfigurations(CreatureHealth health, CreatureAttack attack)
+    public override void GetDamage(ICreature attacker)
     {
-        return new ViciousWarrior(health, attack);
-    }
-
-    public override void GetDamage(ICreature? other)
-    {
-        base.GetDamage(other);
+        base.GetDamage(attacker);
         if (IsAlive())
         {
             Attack = new CreatureAttack(DamageBoost * Attack.Value);
@@ -39,7 +34,7 @@ public class ViciousWarrior : CreatureBase
                 Health ?? throw new InvalidOperationException(),
                 Attack ?? throw new InvalidOperationException());
 
-            return ModifiersAppliers.Aggregate(viciousWarrior, (current, modifierApplier) => modifierApplier.Apply(current));
+            return ApplyModifiers(viciousWarrior);
         }
     }
 }

@@ -1,5 +1,4 @@
 using Itmo.ObjectOrientedProgramming.Lab3.Creatures;
-using Itmo.ObjectOrientedProgramming.Lab3.Creatures.Configurations;
 
 namespace Itmo.ObjectOrientedProgramming.Lab3.Modifiers.ModifiersImplementations;
 
@@ -12,18 +11,18 @@ public class MagicShield : CreatureModifierBase
         _isActive = true;
     }
 
-    public override ICreature Clone() => new MagicShield(Creature.Clone());
-
-    public override ICreature CLoneWithConfigurations(CreatureHealth health, CreatureAttack attack)
+    private MagicShield(ICreature creature, bool isActive) : base(creature)
     {
-        return new MagicShield(Creature.CLoneWithConfigurations(health, attack));
+        _isActive = isActive;
     }
 
-    public override void CauseDamage(ICreature other)
+    public override ICreature Clone() => new MagicShield(Creature.Clone(), _isActive);
+
+    public override void CauseDamage(ICreature target)
     {
         if (!_isActive)
         {
-            base.CauseDamage(other);
+            base.CauseDamage(target);
         }
 
         _isActive = false;

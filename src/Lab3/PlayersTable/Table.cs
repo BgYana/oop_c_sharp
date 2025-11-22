@@ -8,8 +8,16 @@ public class Table
     public static int MaxCountCreature => 7;
 
     private readonly List<ICreature> _creatures = [];
-    private readonly System.Security.Cryptography.RandomNumberGenerator _rng =
-        System.Security.Cryptography.RandomNumberGenerator.Create();
+    private readonly ICreatureSelector _creatureSelector;
+
+    public Table() : this(new RandomCreatureSelector())
+    {
+    }
+
+    public Table(ICreatureSelector creatureSelector)
+    {
+        _creatureSelector = creatureSelector;
+    }
 
     public bool TryAddCreature(ICreature creature)
     {
@@ -24,30 +32,14 @@ public class Table
 
     public ICreature? GetRandomAttacker()
     {
-        var possibleAttackers = _creatures.Where(c => c.CanAttack()).ToList();
-
-        if (possibleAttackers.Count == 0)
-            return null;
-
-        byte[] randomNumber = new byte[4];
-        _rng.GetBytes(randomNumber);
-        int randomIndex = Math.Abs(BitConverter.ToInt32(randomNumber, 0)) % possibleAttackers.Count;
-
-        return possibleAttackers[randomIndex];
+        IEnumerable<ICreature> possibleAttackers = _creatures.Where(c => c.CanAttack());
+        return _creatureSelector.SelectCreature(possibleAttackers);
     }
 
     public ICreature? GetRandomAttackTarget()
     {
-        var possibleTargets = _creatures.Where(c => c.IsAlive()).ToList();
-
-        if (possibleTargets.Count == 0)
-            return null;
-
-        byte[] randomNumber = new byte[4];
-        _rng.GetBytes(randomNumber);
-        int randomIndex = Math.Abs(BitConverter.ToInt32(randomNumber, 0)) % possibleTargets.Count;
-
-        return possibleTargets[randomIndex];
+        IEnumerable<ICreature> possibleTargets = _creatures.Where(c => c.IsAlive());
+        return _creatureSelector.SelectCreature(possibleTargets);
     }
 
     public void ApplySpell(int creatureIndex, ISpell spell)
@@ -57,12 +49,8 @@ public class Table
 
     public Table Clone()
     {
-        var clone = new Table();
-        foreach (ICreature creature in _creatures)
-        {
-            clone.AddCreature(creature.Clone());
-        }
-
+        var clone = new Table(_creatureSelector);
+        _creatures.Select(creature => creature.Clone()).ToList().ForEach(clone.AddCreature);
         return clone;
     }
 
@@ -71,7 +59,7 @@ public class Table
         return _creatures.Select(creature => creature.Clone()).ToList();
     }
 
-    private void AddCreature(ICreature creature)
+    private void AddCreature(ICreature? creature)
     {
         ArgumentNullException.ThrowIfNull(creature);
 

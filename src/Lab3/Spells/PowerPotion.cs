@@ -11,6 +11,6 @@ public class PowerPotion : ISpell
     {
         int originAttackValue = creature.Attack.Value;
 
-        return creature.CLoneWithConfigurations(creature.Health, new CreatureAttack(originAttackValue + Boost));
+        return creature.ChangeAttack(new CreatureAttack(originAttackValue + Boost));
     }
 }

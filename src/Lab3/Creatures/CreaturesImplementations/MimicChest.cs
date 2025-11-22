@@ -8,26 +8,19 @@ public class MimicChest : CreatureBase
 
     private MimicChest(MimicChest other) : base(other) { }
 
-    public static ICreatureConfigurationSelector GetBuilder() => new MimicChestBuilder();
+    public static ICreatureAttackSelector GetBuilder() => new MimicChestBuilder();
 
     public override ICreature Clone()
     {
         return new MimicChest(this);
     }
 
-    public override ICreature CLoneWithConfigurations(CreatureHealth health, CreatureAttack attack)
+    public override void CauseDamage(ICreature target)
     {
-        return new MimicChest(health, attack);
-    }
+        Attack = new CreatureAttack(int.Max(Attack.Value, target.Attack.Value));
+        Health = new CreatureHealth(int.Max(Health.Value, target.Health.Value));
 
-    public override void CauseDamage(ICreature? other)
-    {
-        ArgumentNullException.ThrowIfNull(other);
-
-        Attack = new CreatureAttack(int.Max(Attack.Value, other.Attack.Value));
-        Health = new CreatureHealth(int.Max(Health.Value, other.Health.Value));
-
-        base.CauseDamage(other);
+        base.CauseDamage(target);
     }
 
     private class MimicChestBuilder : CreatureBuilderBase
@@ -38,7 +31,7 @@ public class MimicChest : CreatureBase
                 Health ?? throw new InvalidOperationException(),
                 Attack ?? throw new InvalidOperationException());
 
-            return ModifiersAppliers.Aggregate(mimicChest, (current, modifierApplier) => modifierApplier.Apply(current));
+            return ApplyModifiers(mimicChest);
         }
     }
 }

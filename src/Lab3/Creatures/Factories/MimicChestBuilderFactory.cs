@@ -5,8 +5,17 @@ namespace Itmo.ObjectOrientedProgramming.Lab3.Creatures.Factories;
 
 public class MimicChestBuilderFactory : ICreatureBuilderFactory
 {
-    public ICreatureBuilder GetBuilder()
+    private const int DefaultAttack = 1;
+    private const int DefaultHealth = 1;
+
+    private CreatureAttack Attack { get; init; } = new CreatureAttack(DefaultAttack);
+
+    private CreatureHealth Health { get; init; } = new CreatureHealth(DefaultHealth);
+
+    public ICreatureBuilder Create()
     {
-        return MimicChest.GetBuilder().WithConfiguration(new CreatureHealth(1), new CreatureAttack(1));
+        return MimicChest.GetBuilder()
+            .WithAttack(Attack)
+            .WithHealth(Health);
     }
 }

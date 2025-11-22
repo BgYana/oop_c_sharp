@@ -14,7 +14,17 @@ public abstract class CreatureModifierBase : ICreature
 
     public abstract ICreature Clone();
 
-    public abstract ICreature CLoneWithConfigurations(CreatureHealth health, CreatureAttack attack);
+    public ICreature ChangeHealth(CreatureHealth newHealth)
+    {
+        Creature.ChangeHealth(newHealth);
+        return this;
+    }
+
+    public ICreature ChangeAttack(CreatureAttack newAttack)
+    {
+        Creature.ChangeAttack(newAttack);
+        return this;
+    }
 
     public bool EqualsTypesAndConfigurations(ICreature? other)
     {
@@ -41,13 +51,13 @@ public abstract class CreatureModifierBase : ICreature
         return Creature.CanAttack();
     }
 
-    public virtual void CauseDamage(ICreature other)
+    public virtual void CauseDamage(ICreature target)
     {
-        Creature.CauseDamage(other);
+        Creature.CauseDamage(target);
     }
 
-    public virtual void GetDamage(ICreature other)
+    public virtual void GetDamage(ICreature attacker)
     {
-        Creature.GetDamage(other);
+        Creature.GetDamage(attacker);
     }
 }

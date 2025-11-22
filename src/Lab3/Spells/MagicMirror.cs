@@ -10,6 +10,6 @@ public class MagicMirror : ISpell
         int originHealthValue = creature.Health.Value;
         int originAttackValue = creature.Health.Value;
 
-        return creature.CLoneWithConfigurations(new CreatureHealth(originAttackValue), new CreatureAttack(originHealthValue));
+        return creature.ChangeHealth(new CreatureHealth(originAttackValue)).ChangeAttack(new CreatureAttack(originHealthValue));
     }
 }

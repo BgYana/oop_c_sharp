@@ -17,8 +17,8 @@ public class BattleTests
         var table1 = new Table();
         var table2 = new Table();
 
-        table1.TryAddCreature(new MimicChestBuilderFactory().GetBuilder().Build());
-        table2.TryAddCreature(new ViciousWarriorBuilderFactory().GetBuilder().Build());
+        table1.TryAddCreature(new MimicChestBuilderFactory().Create().Build());
+        table2.TryAddCreature(new ViciousWarriorBuilderFactory().Create().Build());
 
         table2.ApplySpell(0, new PowerPotion());
 
@@ -35,7 +35,10 @@ public class BattleTests
     public void NoAttackersDraw()
     {
         // Arrange
-        ICreature passiveCreature = new AmuletMasterBuilderFactory().GetBuilder().WithConfiguration(new CreatureHealth(0), new CreatureAttack(0)).Build();
+        ICreature passiveCreature = new AmuletMasterBuilderFactory().Create()
+            .WithAttack(new CreatureAttack(0))
+            .WithHealth(new CreatureHealth(0))
+            .Build();
 
         var table1 = new Table();
         table1.TryAddCreature(passiveCreature);
@@ -56,9 +59,10 @@ public class BattleTests
     public void EndlessBattleEndsInDraw()
     {
         // Arrange
-        ICreature mimicChest = new MimicChestBuilderFactory().GetBuilder().WithConfiguration(
-            new CreatureHealth(2),
-            new CreatureAttack(1)).Build();
+        ICreature mimicChest = new MimicChestBuilderFactory().Create()
+            .WithAttack(new CreatureAttack(1))
+            .WithHealth(new CreatureHealth(2))
+            .Build();
 
         var table1 = new Table();
         table1.TryAddCreature(mimicChest);
@@ -80,10 +84,10 @@ public class BattleTests
     {
         // Arrange
         var table1 = new Table();
-        table1.TryAddCreature(new BattleAnalystBuilderFactory().GetBuilder().Build());
+        table1.TryAddCreature(new BattleAnalystBuilderFactory().Create().Build());
 
         var table2 = new Table();
-        table2.TryAddCreature(new ImmortalHorrorBuilderFactory().GetBuilder().Build());
+        table2.TryAddCreature(new ImmortalHorrorBuilderFactory().Create().Build());
 
         var battle = new Battle(table1, table2);
 
@@ -115,7 +119,7 @@ public class BattleTests
     {
         // Arrange
         var table1 = new Table();
-        ICreature mimicChest = new MimicChestBuilderFactory().GetBuilder().Build();
+        ICreature mimicChest = new MimicChestBuilderFactory().Create().Build();
 
         table1.TryAddCreature(mimicChest);
         table1.TryAddCreature(mimicChest);
@@ -139,11 +143,11 @@ public class BattleTests
         // Arrange
         var factories = new List<Func<ICreature>>
         {
-            () => new BattleAnalystBuilderFactory().GetBuilder().Build(),
-            () => new ViciousWarriorBuilderFactory().GetBuilder().Build(),
-            () => new ImmortalHorrorBuilderFactory().GetBuilder().Build(),
-            () => new MimicChestBuilderFactory().GetBuilder().Build(),
-            () => new AmuletMasterBuilderFactory().GetBuilder().Build(),
+            () => new BattleAnalystBuilderFactory().Create().Build(),
+            () => new ViciousWarriorBuilderFactory().Create().Build(),
+            () => new ImmortalHorrorBuilderFactory().Create().Build(),
+            () => new MimicChestBuilderFactory().Create().Build(),
+            () => new AmuletMasterBuilderFactory().Create().Build(),
         };
 
         // Act

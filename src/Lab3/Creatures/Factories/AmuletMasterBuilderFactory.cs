@@ -6,9 +6,19 @@ namespace Itmo.ObjectOrientedProgramming.Lab3.Creatures.Factories;
 
 public class AmuletMasterBuilderFactory : ICreatureBuilderFactory
 {
-    public ICreatureBuilder GetBuilder()
+    private const int DefaultAttack = 5;
+    private const int DefaultHealth = 2;
+
+    private CreatureAttack Attack { get; init; } = new CreatureAttack(DefaultAttack);
+
+    private CreatureHealth Health { get; init; } = new CreatureHealth(DefaultHealth);
+
+    public ICreatureBuilder Create()
     {
-        return AmuletMaster.GetBuilder().WithConfiguration(new CreatureHealth(2), new CreatureAttack(5))
-            .AddModifier(new MagicShieldApplier()).AddModifier(new AttackSkillApplier());
+        return AmuletMaster.GetBuilder()
+            .WithAttack(Attack)
+            .WithHealth(Health)
+            .AddModifier(new MagicShieldApplier())
+            .AddModifier(new AttackSkillApplier());
     }
 }

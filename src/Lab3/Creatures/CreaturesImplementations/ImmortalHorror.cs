@@ -19,21 +19,16 @@ public class ImmortalHorror : CreatureBase
         _initialAttack = other._initialAttack;
     }
 
-    public static ICreatureConfigurationSelector GetBuilder() => new ImmortalHorrorBuilder();
+    public static ICreatureAttackSelector GetBuilder() => new ImmortalHorrorBuilder();
 
     public override ICreature Clone()
     {
         return new ImmortalHorror(this);
     }
 
-    public override ICreature CLoneWithConfigurations(CreatureHealth health, CreatureAttack attack)
+    public override void GetDamage(ICreature attacker)
     {
-        return new ImmortalHorror(health, attack);
-    }
-
-    public override void GetDamage(ICreature? other)
-    {
-        base.GetDamage(other);
+        base.GetDamage(attacker);
         if (_resurrected || IsAlive()) return;
         _resurrected = true;
         Health = new CreatureHealth(1);
@@ -48,7 +43,7 @@ public class ImmortalHorror : CreatureBase
                 Health ?? throw new InvalidOperationException(),
                 Attack ?? throw new InvalidOperationException());
 
-            return ModifiersAppliers.Aggregate(immortalHorror, (current, modifierApplier) => modifierApplier.Apply(current));
+            return ApplyModifiers(immortalHorror);
         }
     }
 }

@@ -5,14 +5,21 @@ namespace Itmo.ObjectOrientedProgramming.Lab3.Creatures;
 
 public interface ICreatureBuilder
 {
+    ICreatureBuilder WithHealth(CreatureHealth health);
+
+    ICreatureBuilder WithAttack(CreatureAttack attack);
+
     ICreatureBuilder AddModifier(IModifierApplier modifierApplier);
 
     ICreature Build();
-
-    ICreatureBuilder WithConfiguration(CreatureHealth health, CreatureAttack attack);
 }
 
-public interface ICreatureConfigurationSelector
+public interface ICreatureHealthSelector
 {
-    ICreatureBuilder WithConfiguration(CreatureHealth health, CreatureAttack attack);
+    ICreatureBuilder WithHealth(CreatureHealth health);
+}
+
+public interface ICreatureAttackSelector
+{
+    ICreatureHealthSelector WithAttack(CreatureAttack attack);
 }

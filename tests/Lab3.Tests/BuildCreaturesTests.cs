@@ -11,16 +11,16 @@ public class BuildCreaturesTests
 {
     public static IEnumerable<object[]> CreatureBuilders => new[]
     {
-        new object[] { (Func<ICreatureConfigurationSelector>)AmuletMaster.GetBuilder, nameof(AmuletMaster) },
-        new object[] { (Func<ICreatureConfigurationSelector>)BattleAnalyst.GetBuilder, nameof(BattleAnalyst) },
-        new object[] { (Func<ICreatureConfigurationSelector>)ImmortalHorror.GetBuilder, nameof(ImmortalHorror) },
-        new object[] { (Func<ICreatureConfigurationSelector>)MimicChest.GetBuilder, nameof(MimicChest) },
-        new object[] { (Func<ICreatureConfigurationSelector>)ViciousWarrior.GetBuilder, nameof(ViciousWarrior) },
+        new object[] { (Func<ICreatureAttackSelector>)AmuletMaster.GetBuilder, nameof(AmuletMaster) },
+        new object[] { (Func<ICreatureAttackSelector>)BattleAnalyst.GetBuilder, nameof(BattleAnalyst) },
+        new object[] { (Func<ICreatureAttackSelector>)ImmortalHorror.GetBuilder, nameof(ImmortalHorror) },
+        new object[] { (Func<ICreatureAttackSelector>)MimicChest.GetBuilder, nameof(MimicChest) },
+        new object[] { (Func<ICreatureAttackSelector>)ViciousWarrior.GetBuilder, nameof(ViciousWarrior) },
     };
 
     [Theory]
     [MemberData(nameof(CreatureBuilders))]
-    public void BuildCreatureWithConfigurationShouldCreateCorrectType(Func<ICreatureConfigurationSelector> getBuilder, string expectedTypeName)
+    public void BuildCreatureWithConfigurationShouldCreateCorrectType(Func<ICreatureAttackSelector> getBuilder, string expectedTypeName)
     {
         // Arrange
         var health = new CreatureHealth(0);
@@ -28,7 +28,8 @@ public class BuildCreaturesTests
 
         // Act
         ICreature creature = getBuilder()
-            .WithConfiguration(health, attack)
+            .WithAttack(attack)
+            .WithHealth(health)
             .Build();
 
         // Assert
@@ -39,7 +40,7 @@ public class BuildCreaturesTests
 
     [Theory]
     [MemberData(nameof(CreatureBuilders))]
-    public void BuildCreatureWithModifiersShouldUseModifiers(Func<ICreatureConfigurationSelector> getBuilder, string expectedTypeName)
+    public void BuildCreatureWithModifiersShouldUseModifiers(Func<ICreatureAttackSelector> getBuilder, string expectedTypeName)
     {
         // Arrange
         var health = new CreatureHealth(0);
@@ -54,7 +55,8 @@ public class BuildCreaturesTests
 
         // Act
         ICreature creature = getBuilder()
-            .WithConfiguration(health, attack)
+            .WithAttack(attack)
+            .WithHealth(health)
             .AddModifier(modifierApplier.Object)
             .Build();
 

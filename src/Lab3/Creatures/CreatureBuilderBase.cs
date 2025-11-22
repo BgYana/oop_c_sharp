@@ -3,20 +3,13 @@ using Itmo.ObjectOrientedProgramming.Lab3.Modifiers;
 
 namespace Itmo.ObjectOrientedProgramming.Lab3.Creatures;
 
-public abstract class CreatureBuilderBase : ICreatureBuilder, ICreatureConfigurationSelector
+public abstract class CreatureBuilderBase : ICreatureBuilder, ICreatureAttackSelector, ICreatureHealthSelector
 {
     protected CreatureAttack? Attack { get; private set; }
 
     protected CreatureHealth? Health { get; private set; }
 
-    protected IList<IModifierApplier> ModifiersAppliers { get; } = [];
-
-    public ICreatureBuilder WithConfiguration(CreatureHealth health, CreatureAttack attack)
-    {
-        Attack = attack;
-        Health = health;
-        return this;
-    }
+    private IList<IModifierApplier> ModifiersAppliers { get; } = [];
 
     public ICreatureBuilder AddModifier(IModifierApplier modifierApplier)
     {
@@ -25,4 +18,27 @@ public abstract class CreatureBuilderBase : ICreatureBuilder, ICreatureConfigura
     }
 
     public abstract ICreature Build();
+
+    public ICreatureBuilder WithHealth(CreatureHealth health)
+    {
+        Health = health;
+        return this;
+    }
+
+    public ICreatureBuilder WithAttack(CreatureAttack attack)
+    {
+        Attack = attack;
+        return this;
+    }
+
+    ICreatureHealthSelector ICreatureAttackSelector.WithAttack(CreatureAttack attack)
+    {
+        WithAttack(attack);
+        return this;
+    }
+
+    protected ICreature ApplyModifiers(ICreature creature)
+    {
+        return ModifiersAppliers.Aggregate(creature, (current, modifierApplier) => modifierApplier.Apply(current));
+    }
 }

@@ -10,22 +10,17 @@ public class BattleAnalyst : CreatureBase
 
     private BattleAnalyst(BattleAnalyst other) : base(other) { }
 
-    public static ICreatureConfigurationSelector GetBuilder() => new BattleAnalystBuilder();
+    public static ICreatureAttackSelector GetBuilder() => new BattleAnalystBuilder();
 
     public override BattleAnalyst Clone()
     {
         return new BattleAnalyst(this);
     }
 
-    public override ICreature CLoneWithConfigurations(CreatureHealth health, CreatureAttack attack)
-    {
-        return new BattleAnalyst(health, attack);
-    }
-
-    public override void CauseDamage(ICreature? other)
+    public override void CauseDamage(ICreature target)
     {
         Attack = new CreatureAttack(Attack.Value + DamageBoost);
-        base.CauseDamage(other);
+        base.CauseDamage(target);
     }
 
     private class BattleAnalystBuilder : CreatureBuilderBase
@@ -36,7 +31,7 @@ public class BattleAnalyst : CreatureBase
                 Health ?? throw new InvalidOperationException(),
                 Attack ?? throw new InvalidOperationException());
 
-            return ModifiersAppliers.Aggregate(battleAnalyst, (current, modifierApplier) => modifierApplier.Apply(current));
+            return ApplyModifiers(battleAnalyst);
         }
     }
 }
