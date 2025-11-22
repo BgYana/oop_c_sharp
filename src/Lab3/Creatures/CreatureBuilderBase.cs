@@ -21,6 +21,7 @@ public abstract class CreatureBuilderBase : ICreatureBuilder, ICreatureAttackSel
 
     public ICreatureBuilder WithHealth(CreatureHealth health)
     {
+        ArgumentOutOfRangeException.ThrowIfNegative(health.Value);
         Health = health;
         return this;
     }

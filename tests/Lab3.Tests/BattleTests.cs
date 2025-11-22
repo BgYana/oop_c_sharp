@@ -28,7 +28,7 @@ public class BattleTests
         BattleResult result = battle.HaveBattle();
 
         // Assert
-        Assert.Equal(BattleResult.FirstPlayerVictory, result);
+        Assert.IsType<BattleResult.FirstPlayerVictory>(result);
     }
 
     [Fact]
@@ -52,7 +52,7 @@ public class BattleTests
         BattleResult result = battle.HaveBattle();
 
         // Assert
-        Assert.Equal(BattleResult.Draw, result);
+        Assert.IsType<BattleResult.Draw>(result);
     }
 
     [Fact]
@@ -76,7 +76,7 @@ public class BattleTests
         BattleResult result = battle.HaveBattle();
 
         // Assert
-        Assert.Equal(BattleResult.Draw, result);
+        Assert.IsType<BattleResult.Draw>(result);
     }
 
     [Fact]
@@ -95,7 +95,7 @@ public class BattleTests
         BattleResult result = battle.HaveBattle();
 
         // Assert
-        Assert.Equal(BattleResult.SecondPlayerVictory, result);
+        Assert.IsType<BattleResult.SecondPlayerVictory>(result);
     }
 
     [Fact]
@@ -111,7 +111,7 @@ public class BattleTests
         BattleResult result = battle.HaveBattle();
 
         // Assert
-        Assert.Equal(BattleResult.Draw, result);
+        Assert.IsType<BattleResult.Draw>(result);
     }
 
     [Fact]
@@ -134,7 +134,7 @@ public class BattleTests
         BattleResult result = battle.HaveBattle();
 
         // Assert
-        Assert.Equal(BattleResult.FirstPlayerVictory, result);
+        Assert.IsType<BattleResult.FirstPlayerVictory>(result);
     }
 
     [Fact]
@@ -170,12 +170,10 @@ public class BattleTests
             var battle = new Battle(table1, table2);
             BattleResult result = battle.HaveBattle();
 
-            if (result == BattleResult.FirstPlayerVictory)
+            if (result is BattleResult.FirstPlayerVictory)
                 firstPlayerWon = true;
-            else if (result == BattleResult.SecondPlayerVictory)
+            else if (result is BattleResult.SecondPlayerVictory)
                 secondPlayerWon = true;
-
-            Assert.IsType<BattleResult>(result);
         }
 
         // Assert

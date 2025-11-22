@@ -36,16 +36,16 @@ public class Battle
             }
 
             if (attacker is null && attackTarget is null)
-                return BattleResult.Draw;
+                return new BattleResult.Draw();
 
             if (attackTarget is null)
-                return iterationsNumber % 2 == 0 ? BattleResult.FirstPlayerVictory : BattleResult.SecondPlayerVictory;
+                return iterationsNumber % 2 == 0 ? new BattleResult.FirstPlayerVictory() : new BattleResult.SecondPlayerVictory();
 
             attacker?.CauseDamage(attackTarget);
 
             iterationsNumber++;
         }
 
-        return BattleResult.Draw;
+        return new BattleResult.Draw();
     }
 }

@@ -1,8 +1,12 @@
 namespace Itmo.ObjectOrientedProgramming.Lab3.BattleMechanics;
 
-public enum BattleResult
+public abstract record BattleResult
 {
-    Draw,
-    FirstPlayerVictory,
-    SecondPlayerVictory,
+    private BattleResult() { }
+
+    public sealed record Draw : BattleResult;
+
+    public sealed record FirstPlayerVictory : BattleResult;
+
+    public sealed record SecondPlayerVictory : BattleResult;
 }
