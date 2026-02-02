@@ -21,13 +21,13 @@ public class AccountController : ControllerBase
     [HttpPost("creation")]
     public ActionResult<AccountDto> CreateAccount(Guid sessionId, ulong accountNumber, string pinCode)
     {
-        var request = new CreateAccount.Request(sessionId, accountNumber, pinCode);
-        CreateAccount.Response response = _accountService.CreateAccount(request);
+        var request = new CreateAccountOperation.Request(sessionId, accountNumber, pinCode);
+        CreateAccountOperation.Response response = _accountService.CreateAccount(request);
 
         return response switch
         {
-            CreateAccount.Response.Success success => Ok(success.Account),
-            CreateAccount.Response.Failure failure => BadRequest(failure.Message),
+            CreateAccountOperation.Response.Success success => Ok(success.Account),
+            CreateAccountOperation.Response.Failure failure => BadRequest(failure.Message),
             _ => throw new UnreachableException(),
         };
     }
@@ -35,13 +35,13 @@ public class AccountController : ControllerBase
     [HttpPost("replenishment")]
     public ActionResult<AccountDto> Deposit(Guid sessionId, decimal amount)
     {
-        var request = new Deposit.Request(sessionId, amount);
-        Deposit.Response response = _accountService.Deposit(request);
+        var request = new DepositOperation.Request(sessionId, amount);
+        DepositOperation.Response response = _accountService.Deposit(request);
 
         return response switch
         {
-            Deposit.Response.Success success => Ok(success.Account),
-            Deposit.Response.Failure failure => BadRequest(failure.Message),
+            DepositOperation.Response.Success success => Ok(success.Account),
+            DepositOperation.Response.Failure failure => BadRequest(failure.Message),
             _ => throw new UnreachableException(),
         };
     }
@@ -49,13 +49,13 @@ public class AccountController : ControllerBase
     [HttpPost("withdrawal")]
     public ActionResult<AccountDto> Withdraw(Guid sessionId, decimal amount)
     {
-        var request = new Withdraw.Request(sessionId, amount);
-        Withdraw.Response response = _accountService.Withdraw(request);
+        var request = new WithdrawOperation.Request(sessionId, amount);
+        WithdrawOperation.Response response = _accountService.Withdraw(request);
 
         return response switch
         {
-            Withdraw.Response.Success success => Ok(success.Account),
-            Withdraw.Response.Failure failure => BadRequest(failure.Message),
+            WithdrawOperation.Response.Success success => Ok(success.Account),
+            WithdrawOperation.Response.Failure failure => BadRequest(failure.Message),
             _ => throw new UnreachableException(),
         };
     }
@@ -63,13 +63,13 @@ public class AccountController : ControllerBase
     [HttpPost("history")]
     public ActionResult<AccountDto> ViewHistory(Guid sessionId)
     {
-        var request = new ViewHistory.Request(sessionId);
-        ViewHistory.Response response = _accountService.ViewHistory(request);
+        var request = new ViewHistoryOperation.Request(sessionId);
+        ViewHistoryOperation.Response response = _accountService.ViewHistory(request);
 
         return response switch
         {
-            ViewHistory.Response.Success success => Ok(success.AccountHistory),
-            ViewHistory.Response.Failure failure => BadRequest(failure.Message),
+            ViewHistoryOperation.Response.Success success => Ok(success.AccountHistory),
+            ViewHistoryOperation.Response.Failure failure => BadRequest(failure.Message),
             _ => throw new UnreachableException(),
         };
     }

@@ -2,7 +2,7 @@ using Labwork5.Application.Contracts.Accounts.Models;
 
 namespace Labwork5.Application.Contracts.Accounts.Operations;
 
-public static class Withdraw
+public static class WithdrawOperation
 {
     public readonly record struct Request(Guid SessionId, decimal Amount);
 

@@ -4,13 +4,13 @@ namespace Labwork5.Application.Contracts.Accounts;
 
 public interface IAccountService
 {
-    CreateAccount.Response CreateAccount(CreateAccount.Request request);
+    CreateAccountOperation.Response CreateAccount(CreateAccountOperation.Request request);
 
-    Deposit.Response Deposit(Deposit.Request request);
+    DepositOperation.Response Deposit(DepositOperation.Request request);
 
-    Withdraw.Response Withdraw(Withdraw.Request request);
+    WithdrawOperation.Response Withdraw(WithdrawOperation.Request request);
 
-    ViewHistory.Response ViewHistory(ViewHistory.Request request);
+    ViewHistoryOperation.Response ViewHistory(ViewHistoryOperation.Request request);
 
     ViewOperation.Response ViewOperation(ViewOperation.Request request); // добавить в контроллер
 }

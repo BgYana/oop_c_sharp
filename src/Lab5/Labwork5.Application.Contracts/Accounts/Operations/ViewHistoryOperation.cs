@@ -2,7 +2,7 @@ using Labwork5.Application.Contracts.History.Models;
 
 namespace Labwork5.Application.Contracts.Accounts.Operations;
 
-public static class ViewHistory
+public static class ViewHistoryOperation
 {
     public readonly record struct Request(Guid SessionId);
 
