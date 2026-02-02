@@ -40,10 +40,10 @@ public class AtmLogicTests
         var accountService = new AccountService(context);
 
         // Act
-        Labwork5.Application.Contracts.Accounts.Operations.WithdrawOperation.Response result = accountService.Withdraw(new Labwork5.Application.Contracts.Accounts.Operations.WithdrawOperation.Request(sessionId, 10));
+        WithdrawOperation.Response result = accountService.Withdraw(new WithdrawOperation.Request(sessionId, 10));
 
         // Assert
-        Assert.IsType<Labwork5.Application.Contracts.Accounts.Operations.WithdrawOperation.Response.Success>(result);
+        Assert.IsType<WithdrawOperation.Response.Success>(result);
         Account updatedAccount = accountRepository.Values.Single();
         Assert.Equal(90, updatedAccount.Balance.Value);
     }
@@ -70,10 +70,10 @@ public class AtmLogicTests
         var accountService = new AccountService(context);
 
         // Act
-        Labwork5.Application.Contracts.Accounts.Operations.WithdrawOperation.Response result = accountService.Withdraw(new Labwork5.Application.Contracts.Accounts.Operations.WithdrawOperation.Request(sessionId, 10));
+        WithdrawOperation.Response result = accountService.Withdraw(new WithdrawOperation.Request(sessionId, 10));
 
         // Assert
-        Assert.IsType<Labwork5.Application.Contracts.Accounts.Operations.WithdrawOperation.Response.Failure>(result);
+        Assert.IsType<WithdrawOperation.Response.Failure>(result);
 
         Account unchangedAccount = accountRepository.Values.Single();
         Assert.Equal(5, unchangedAccount.Balance.Value);
@@ -112,7 +112,7 @@ public class AtmLogicTests
         Assert.Equal(150, updatedAccount.Balance.Value);
 
         IEnumerable<AccountOperation> historyOperations = historyRepository.Values;
-        Assert.IsType<Labwork5.Domain.History.Deposit>(historyOperations.Single());
+        Assert.IsType<Deposit>(historyOperations.Single());
     }
 
     [Fact]
@@ -166,9 +166,9 @@ public class AtmLogicTests
 
         var historyOperations = new List<AccountOperation>
         {
-            new Labwork5.Domain.History.Deposit(Guid.NewGuid(), accountId, DateTime.Now.AddHours(-2), new Amount(50)),
+            new Deposit(Guid.NewGuid(), accountId, DateTime.Now.AddHours(-2), new Amount(50)),
             new Withdraw(Guid.NewGuid(), accountId, DateTime.Now.AddHours(-1), new Amount(30)),
-            new Labwork5.Domain.History.Deposit(Guid.NewGuid(), accountId, DateTime.Now, new Amount(80)),
+            new Deposit(Guid.NewGuid(), accountId, DateTime.Now, new Amount(80)),
         };
 
         var accountRepository = new AccountRepository([account]);
@@ -184,15 +184,15 @@ public class AtmLogicTests
 
         var accountService = new AccountService(context);
 
-        var request = new Labwork5.Application.Contracts.Accounts.Operations.ViewHistoryOperation.Request(sessionId);
+        var request = new ViewHistoryOperation.Request(sessionId);
 
         // Act
-        Labwork5.Application.Contracts.Accounts.Operations.ViewHistoryOperation.Response result = accountService.ViewHistory(request);
+        ViewHistoryOperation.Response result = accountService.ViewHistory(request);
 
         // Assert
-        Assert.IsType<Labwork5.Application.Contracts.Accounts.Operations.ViewHistoryOperation.Response.Success>(result);
+        Assert.IsType<ViewHistoryOperation.Response.Success>(result);
 
-        var successResult = (Labwork5.Application.Contracts.Accounts.Operations.ViewHistoryOperation.Response.Success)result;
+        var successResult = (ViewHistoryOperation.Response.Success)result;
         Assert.Equal(3, successResult.AccountHistory.Operations.Count());
 
         foreach (AccountOperationDto operationDto in
@@ -222,13 +222,13 @@ public class AtmLogicTests
 
         var accountService = new AccountService(context);
 
-        var request = new Labwork5.Application.Contracts.Accounts.Operations.ViewHistoryOperation.Request(Guid.NewGuid());
+        var request = new ViewHistoryOperation.Request(Guid.NewGuid());
 
         // Act
-        Labwork5.Application.Contracts.Accounts.Operations.ViewHistoryOperation.Response result = accountService.ViewHistory(request);
+        ViewHistoryOperation.Response result = accountService.ViewHistory(request);
 
         // Assert
-        Assert.IsType<Labwork5.Application.Contracts.Accounts.Operations.ViewHistoryOperation.Response.Failure>(result);
+        Assert.IsType<ViewHistoryOperation.Response.Failure>(result);
     }
 
     [Fact]
@@ -242,7 +242,7 @@ public class AtmLogicTests
         var sessionId = Guid.NewGuid();
         var session = new UserSession(sessionId, accountId);
 
-        var expectedOperation = new Labwork5.Domain.History.Deposit(operationId, accountId, DateTime.Now, new Amount(100));
+        var expectedOperation = new Deposit(operationId, accountId, DateTime.Now, new Amount(100));
 
         var accountRepository = new AccountRepository([]);
         var historyRepository = new HistoryRepository([expectedOperation]);
