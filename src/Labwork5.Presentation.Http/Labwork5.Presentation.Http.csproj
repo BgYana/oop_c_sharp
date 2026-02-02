@@ -1,0 +1,12 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+    <PropertyGroup>
+        <OutputType>Library</OutputType>
+        <RootNamespace>Labwork5.Presentation.Http</RootNamespace>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\Labwork5.Application.Contracts\Labwork5.Application.Contracts.csproj" />
+    </ItemGroup>
+
+</Project>

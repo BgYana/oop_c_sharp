@@ -1,0 +1,7 @@
+using Labwork5.Domain.Accounts;
+using Labwork5.Domain.ValueObjects;
+
+namespace Labwork5.Domain.History;
+
+public record Deposit(Guid OperationId, AccountId AccountId, DateTime Time, Amount Amount)
+    : AccountOperation(OperationId, AccountId, Time);

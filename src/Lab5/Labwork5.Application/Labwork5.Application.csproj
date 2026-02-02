@@ -1,0 +1,21 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net9.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <RootNamespace>Labwork5.Application</RootNamespace>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\Labwork5.Application.Abstractions\Labwork5.Application.Abstractions.csproj" />
+      <ProjectReference Include="..\Labwork5.Application.Contracts\Labwork5.Application.Contracts.csproj" />
+      <ProjectReference Include="..\Labwork5.Domain\Labwork5.Domain.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <PackageReference Include="Microsoft.Extensions.Configuration" />
+      <PackageReference Include="SourceKit.Generators.Builder" />
+    </ItemGroup>
+
+</Project>
