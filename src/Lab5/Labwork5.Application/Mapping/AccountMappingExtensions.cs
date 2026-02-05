@@ -7,6 +7,6 @@ public static class AccountMappingExtensions
 {
     public static AccountDto MapToDto(this Account account)
     {
-        return new AccountDto(account.Id.Value, account.Number.Value, account.Balance.Value);
+        return new AccountDto(account.Number.Value, account.Balance.Value);
     }
 }

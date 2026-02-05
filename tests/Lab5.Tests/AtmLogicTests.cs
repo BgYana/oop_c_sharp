@@ -232,21 +232,18 @@ public class AtmLogicTests
     }
 
     [Fact]
-    public void ViewOperationSuccess()
+    public void ViewBalanceSuccess()
     {
         // Arrange
-        var accountId = new AccountId(123);
-
-        var operationId = Guid.NewGuid();
-
+        Account account = CreateAccount(initialBalance: 100);
         var sessionId = Guid.NewGuid();
-        var session = new UserSession(sessionId, accountId);
+        AccountId accountId = account.Id;
 
-        var expectedOperation = new Deposit(operationId, accountId, DateTime.Now, new Amount(100));
-
-        var accountRepository = new AccountRepository([]);
-        var historyRepository = new HistoryRepository([expectedOperation]);
-        var sessionRepository = new SessionRepository([session]);
+        var accountRepository = new AccountRepository([account]);
+        var historyRepository = new HistoryRepository([]);
+        var sessionRepository = new SessionRepository([
+            new UserSession(sessionId, accountId)
+        ]);
 
         var context = new PersistenceContext(
             accountRepository,
@@ -255,21 +252,23 @@ public class AtmLogicTests
 
         var accountService = new AccountService(context);
 
-        var request = new ViewOperation.Request(
-            OperationId: operationId,
-            SessionId: sessionId);
+        var request = new ViewBalanceOperation.Request(sessionId);
 
         // Act
-        ViewOperation.Response result = accountService.ViewOperation(request);
+        ViewBalanceOperation.Response result = accountService.ViewBalance(request);
 
         // Assert
-        Assert.IsType<ViewOperation.Response.Success>(result);
+        Assert.IsType<ViewBalanceOperation.Response.Success>(result);
 
-        var successResult = (ViewOperation.Response.Success)result;
-        Assert.NotNull(successResult.Operation);
-        Assert.Equal(operationId, successResult.Operation.OperationId);
-        Assert.Equal(accountId.Value, successResult.Operation.AccountId);
-        Assert.IsType<DepositDto>(successResult.Operation);
+        var successResult = (ViewBalanceOperation.Response.Success)result;
+
+        Assert.Equal(100, successResult.Account.Balance);
+
+        Assert.Single(historyRepository.Values);
+        AccountOperation historyOperation = historyRepository.Values.Single();
+
+        Assert.IsType<ViewBalance>(historyOperation);
+        Assert.Equal(accountId, historyOperation.AccountId);
     }
 
     [Fact]

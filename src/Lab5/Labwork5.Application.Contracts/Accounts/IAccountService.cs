@@ -12,5 +12,5 @@ public interface IAccountService
 
     ViewHistoryOperation.Response ViewHistory(ViewHistoryOperation.Request request);
 
-    ViewOperation.Response ViewOperation(ViewOperation.Request request); // добавить в контроллер
+    ViewBalanceOperation.Response ViewBalance(ViewBalanceOperation.Request request);
 }

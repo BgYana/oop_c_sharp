@@ -2,7 +2,7 @@ namespace Labwork5.Domain.ValueObjects;
 
 public readonly record struct Amount
 {
-    public decimal Value { get; init; }
+    public decimal Value { get; }
 
     public Amount(decimal value)
     {

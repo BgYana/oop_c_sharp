@@ -36,19 +36,27 @@ public sealed class AccountService : IAccountService
         if (session is not AdminSession)
             return new CreateAccountOperation.Response.Failure("The operation is available only to admins");
 
-        var number = new AccountNumber(request.AccountNumber);
+        AccountNumber number;
+        PinCode pinCode;
+
+        try
+        {
+            number = new AccountNumber(request.AccountNumber);
+            pinCode = new PinCode(request.PinCode);
+        }
+        catch (ArgumentException e)
+        {
+            return new CreateAccountOperation.Response.Failure(e.Message);
+        }
 
         if (_context.Accounts
-            .Query(AccountQuery.Build(builder => builder.WithNumber(number)))
-            .SingleOrDefault() is not null)
+                .Query(AccountQuery.Build(builder => builder.WithNumber(number)))
+                .SingleOrDefault() is not null)
         {
             return new CreateAccountOperation.Response.Failure("An account with this number is already exists");
         }
 
-        var account = new Account(
-            AccountId.Default,
-            new PinCode(request.PinCode),
-            new AccountNumber(request.AccountNumber));
+        var account = new Account(AccountId.Default, pinCode, number);
 
         account = _context.Accounts.Add(account);
         _context.Operations.Add(new AccountCreate(Guid.NewGuid(), account.Id, DateTime.Now));
@@ -64,7 +72,16 @@ public sealed class AccountService : IAccountService
             return new DepositOperation.Response.Failure(validationFailure.ErrorMessage);
 
         var validationSuccess = (UserSessionValidationResult.Success)validationResult;
-        var amount = new Amount(request.Amount);
+
+        Amount amount;
+        try
+        {
+            amount = new Amount(request.Amount);
+        }
+        catch (ArgumentException e)
+        {
+            return new DepositOperation.Response.Failure(e.Message);
+        }
 
         OperationResult result = validationSuccess.Account.Deposit(amount);
 
@@ -85,7 +102,16 @@ public sealed class AccountService : IAccountService
             return new WithdrawOperation.Response.Failure(validationFailure.ErrorMessage);
 
         var validationSuccess = (UserSessionValidationResult.Success)validationResult;
-        var amount = new Amount(request.Amount);
+
+        Amount amount;
+        try
+        {
+            amount = new Amount(request.Amount);
+        }
+        catch (ArgumentException e)
+        {
+            return new WithdrawOperation.Response.Failure(e.Message);
+        }
 
         OperationResult result = validationSuccess.Account.Withdraw(amount);
 
@@ -120,30 +146,17 @@ public sealed class AccountService : IAccountService
         return new ViewHistoryOperation.Response.Success(accountHistoryDto);
     }
 
-    public ViewOperation.Response ViewOperation(ViewOperation.Request request)
+    public ViewBalanceOperation.Response ViewBalance(ViewBalanceOperation.Request request)
     {
-        Guid operationId = request.OperationId;
-        Guid sessionId = request.SessionId;
+        UserSessionValidationResult validationResult = ValidateUserSession(request.SessionId);
 
-        Session? session = GetSession(sessionId);
+        if (validationResult is UserSessionValidationResult.Failure validationFailure)
+            return new ViewBalanceOperation.Response.Failure(validationFailure.ErrorMessage);
 
-        if (session is null)
-            return new ViewOperation.Response.Failure("Invalid session transmitted");
+        var validationSuccess = (UserSessionValidationResult.Success)validationResult;
 
-        if (session is not UserSession userSession)
-            return new ViewOperation.Response.Failure("The operation is available only to users");
-
-        AccountId accountId = userSession.AccountId;
-
-        AccountOperation? operation = _context.Operations.Query(HistoryQuery.Build(builder =>
-            builder.WithId(operationId).WithAccountId(accountId))).SingleOrDefault();
-
-        if (operation is not null)
-        {
-            return new ViewOperation.Response.Success(MapOperationToDto(operation));
-        }
-
-        return new ViewOperation.Response.Failure("Operation not found");
+        _context.Operations.Add(new ViewBalance(Guid.NewGuid(), validationSuccess.Account.Id, DateTime.Now));
+        return new ViewBalanceOperation.Response.Success(validationSuccess.Account.MapToDto());
     }
 
     private AccountOperationDto MapOperationToDto(AccountOperation operation)
@@ -153,7 +166,8 @@ public sealed class AccountService : IAccountService
             AccountCreate creation => creation.MapToDto(),
             Withdraw withdrawal => withdrawal.MapToDto(),
             Deposit replenishment => replenishment.MapToDto(),
-            ViewHistory viewing => viewing.MapToDto(),
+            ViewHistory historyViewing => historyViewing.MapToDto(),
+            ViewBalance viewBalance => viewBalance.MapToDto(),
             _ => throw new InvalidOperationException($"Unsupported operation type: {operation.GetType().Name}"),
         };
     }

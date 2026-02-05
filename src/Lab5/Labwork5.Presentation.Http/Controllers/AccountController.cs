@@ -1,7 +1,6 @@
 using Labwork5.Application.Contracts.Accounts;
 using Labwork5.Application.Contracts.Accounts.Models;
 using Labwork5.Application.Contracts.Accounts.Operations;
-using Labwork5.Application.Contracts.History.Models.AccountOperations;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
 
@@ -70,20 +69,6 @@ public class AccountController : ControllerBase
         {
             ViewHistoryOperation.Response.Success success => Ok(success.AccountHistory),
             ViewHistoryOperation.Response.Failure failure => BadRequest(failure.Message),
-            _ => throw new UnreachableException(),
-        };
-    }
-
-    [HttpPost("operation")]
-    public ActionResult<AccountOperationDto> ViewOperation(Guid sessionId, Guid operationId)
-    {
-        var request = new ViewOperation.Request(sessionId, operationId);
-        ViewOperation.Response response = _accountService.ViewOperation(request);
-
-        return response switch
-        {
-            ViewOperation.Response.Success success => Ok(success.Operation),
-            ViewOperation.Response.Failure failure => BadRequest(failure.Message),
             _ => throw new UnreachableException(),
         };
     }
